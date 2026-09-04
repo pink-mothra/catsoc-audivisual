@@ -1,6 +1,6 @@
 <div align="justify">
 
-<h1 align="center">Minimundo</h1>
+<h1 align="center">Minimundo curto</h1>
 
 O universo do sistema consiste em uma plataforma web dedicada ao consumo, registro e organização de filmes, séries, documentários e animações, sendo utilizado por clientes que precisam gerenciar suas experiências. Podem esquecer quais obras assistiram, quando as assistiram, o que acharam delas ou, no caso de produções episódicas, onde interromperam o acompanhamento. Também acompanham conteúdos em andamento, abandonados ou planejados.
 

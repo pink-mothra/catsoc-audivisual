@@ -23,10 +23,10 @@ O sistema não se limita a ser um simples catálogo: é também uma **rede socia
 ##  Equipe
 
 - **Daniele Aguiar de Aquino**
-- **Lorena Chagas**
-- **Bea**
-- **Marcus**
-- **Tiago**
+- ** Lorena Chagas de Oliveira Rangel**
+- **Ana Beatriz Vieira Marques Teodoro Costa**
+- **Marcus Vinicius Simões Bordignon**
+- **Tiago Luiz da Silva Perri**
 
 ---
 
