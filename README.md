@@ -1,8 +1,8 @@
-# 🎬 Gerenciador de Conteúdo Audiovisual com Rede Social e Análise de Dados Integrada
+# Gerenciador de Conteúdo Audiovisual com Rede Social e Análise de Dados Integrada
 
 > **Nome a definir**
 
-## 📌 Sobre o projeto
+## Sobre o projeto
 
 O projeto é um sistema de **catalogação e organização completa de conteúdo audiovisual**, em qualquer formato ou plataforma.
 
@@ -12,7 +12,7 @@ Está sendo desenvolvido como trabalho acadêmico da **FAETERJ**, para atender d
 
 ---
 
-## 🎯 Objetivo
+## Objetivo
 
 Desenvolver uma plataforma que permita **catalogar, organizar e acompanhar conteúdos audiovisuais**.
 
@@ -20,17 +20,17 @@ O sistema não se limita a ser um simples catálogo: é também uma **rede socia
 
 ---
 
-## 👥 Equipe
+##  Equipe
 
-- **Int 1**
-- **Int 2**
-- **Int 3**
-- **Int 4**
-- **Int 5**
+- **Daniele Aguiar de Aquino**
+- **Lorena Chagas**
+- **Bea**
+- **Marcus**
+- **Tiago**
 
 ---
 
-# 📋 Fluxo de trabalho
+# Fluxo de trabalho
 
 No **Planka**, está organizado o fluxo de tarefas da seguinte forma:
 
