@@ -4,7 +4,7 @@
 
 O universo de usuários do sistema consiste em uma plataforma web dedicada ao registro, organização e compartilhamento de experiências de consumo audiovisual. O escopo de conteúdo da plataforma abrange especificamente filmes, séries, documentários e animações. O sistema é utilizado por clientes que, devido à frequência e à diversidade desse consumo, precisam preservar e gerenciar informações sobre suas próprias experiências . Esses clientes podem esquecer quais obras já assistiram, quando as assistiram, o que acharam delas ou, no caso de conteúdos episódicos, em que ponto interromperam o acompanhamento. Também podem iniciar conteúdos que pretendem assistir, acompanhar produções em andamento, abandonar algumas delas e concluir outras.
 
-Cada experiência de consumo gera informações que possuem valor ao longo do tempo. O cliente pode registrar o conteúdo assistido, a data, o estado do acompanhamento, a avaliação, a nota e sua opinião. Esses registros formam um histórico pessoal que permite recuperar experiências passadas, organizar o consumo e apoiar futuras escolhas e recomendações.
+Cada experiência de consumo gera informações que possuem valor ao longo do tempo. O cliente pode registrar o conteúdo assistido, a data, o estado do acompanhamento, a nota e sua opinião. Esses registros formam um histórico pessoal que permite recuperar experiências passadas, organizar o consumo e apoiar futuras escolhas e recomendações.
 
 O cliente também pode organizar os conteúdos em listas e categorias, inclusive separando aquilo que já viu, abandonou, está assistindo ou pretende assistir. A necessidade de organização é especialmente importante para pessoas que desejam ter ordem e clareza sobre sua vida audiovisual. Entretanto, essa organização só é sustentável quando as informações podem ser registradas e consultadas de maneira simples, intuitiva e pouco cansativa. Interfaces confusas, poluídas ou difíceis de utilizar dificultam a manutenção desse histórico.
 
@@ -20,12 +20,11 @@ Além disso, os registros permitem observar comportamentos como conteúdos concl
 
 O universo também apresenta uma preocupação com a continuidade e preservação das informações. O histórico construído ao longo do tempo possui valor e sua perda, causada por mudanças em plataformas existentes, pode gerar forte frustração. Por isso, a realidade descrita pelos entrevistados pressupõe que o registro do consumo não seja apenas momentâneo, mas constitua uma memória audiovisual persistente.
 
-Por fim, mecanismos de conquistas e medalhas podem funcionar como elementos de incentivo à manutenção dessa organização, especialmente para clientes que valorizam acompanhamento e estrutura.
-
+Mecanismos de conquistas e medalhas podem funcionar como elementos de incentivo à manutenção dessa organização, especialmente para clientes que valorizam acompanhamento e estrutura.
 
 Para que a plataforma funcione adequadamente e o acervo se mantenha atualizado, o universo do sistema também conta com a figura do Administrador. Esse ator é o responsável pela gestão interna do catálogo, possuindo os privilégios necessários para inserir novas obras audiovisuais, editar informações de conteúdos já existentes e apagar registros que não devam mais constar na base de dados. 
 
-O sistema fornece recursos de análise de dados para ambos os perfis. O Cliente tem acesso a um painel de estatísticas pessoais que consolida seu total de obras catalogadas, além de seus gêneros, diretores e atores favoritos. Pelo lado gerencial, o Administrador conta com um dashboard para monitorar a saúde e o conteúdo da plataforma, visualizando as obras em tendência, o volume de novos cadastros, os termos mais pesquisados na rede e os extremos de avaliação do catálogo. 
+O sistema fornece recursos de análise de dados para ambos os perfis. O Cliente tem acesso a um painel de estatísticas pessoais em seu perfil, que consolida seu total de obras catalogadas, além de seus gêneros, diretores e atores favoritos. Pelo lado gerencial, o Administrador conta com um dashboard para monitorar a saúde e o conteúdo da plataforma, visualizando as obras em tendência, o volume de novos cadastros, os termos mais pesquisados na rede e os extremos de avaliação do catálogo. 
 
 <span style="color:red"><b>INSERIR SOLUÇÃO REAL PARA AS REGRAS DE MENORES AQUI —------ A SER DEFINIDO</b></span>
 
