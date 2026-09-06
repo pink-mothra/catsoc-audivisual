@@ -2,7 +2,7 @@
 
 <h1 align="center">Minimundo curto</h1>
 
-O universo do sistema consiste em uma plataforma web dedicada ao consumo, registro e organização de filmes, séries, documentários e animações, sendo utilizado por clientes que precisam gerenciar suas experiências. Podem esquecer quais obras assistiram, quando as assistiram, o que acharam delas ou, no caso de produções episódicas, onde interromperam o acompanhamento. Também acompanham conteúdos em andamento, abandonados ou planejados.
+O universo de usuários do sistema consiste em uma plataforma web dedicada ao consumo, registro e organização de filmes, séries, documentários e animações, sendo utilizado por clientes que precisam gerenciar suas experiências. Podem esquecer quais obras assistiram, quando as assistiram, o que acharam delas ou, no caso de produções episódicas, onde interromperam o acompanhamento. Também acompanham conteúdos em andamento, abandonados ou planejados.
 
 Cada experiência pode gerar registros como conteúdo, data, estado de acompanhamento, nota e opinião, formando um histórico pessoal. Os conteúdos podem ser organizados em listas e categorias e localizados por características como gênero, duração e avaliação. A facilidade de registro e consulta é importante para que essa organização seja mantida, enquanto interfaces confusas ou pouco intuitivas dificultam sua utilização.
 
