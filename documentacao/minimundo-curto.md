@@ -12,10 +12,10 @@ Com o acúmulo desses dados, podem ser identificados padrões de consumo, prefer
 
 Nesse contexto, o consumo audiovisual envolve assistir, registrar, organizar, avaliar e acompanhar conteúdos, além de compartilhar experiências e descobrir novas obras por meio das relações entre clientes e dos próprios dados acumulados.
 
+A manutenção contínua deste catálogo é realizada pelo Administrador, que atua na gestão interna com permissões para inserir, editar e apagar as obras audiovisuais do sistema.
+
 O sistema conta com recursos de análise de dados direcionados. O Cliente acessa estatísticas pessoais com o total de obras catalogadas e seus gêneros, diretores e atores favoritos. O Administrador utiliza um dashboard gerencial para monitorar a plataforma, acompanhando o crescimento de usuários, obras em tendência, termos pesquisados e os extremos de avaliação do catálogo. 
 
 <span style="color:red"><b>INSERIR SOLUÇÃO REAL PARA AS REGRAS DE MENORES AQUI —------ A SER DEFINIDO</b></span>
-
-A manutenção contínua deste catálogo é realizada pelo Administrador, que atua na gestão interna com permissões para inserir, editar e apagar as obras audiovisuais do sistema.
 
 </div>
