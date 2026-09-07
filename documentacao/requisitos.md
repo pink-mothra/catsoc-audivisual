@@ -11,9 +11,9 @@ Fluxo Natural: O usuário está na tela de "Detalhes da Obra", vê o card do ele
 A Busca Global: Caso queira achar alguém de forma direta sem estar em um filme específico, o usuário utiliza a barra de pesquisa na aba "Explorar", exatamente como já faz para mídias. -->
 - **RF08 (Dashboard Administrativo):** O sistema deve prover um painel restrito para o Administrador visualizar o volume de cadastros, obras em tendência e os extremos de avaliação da plataforma.  
 - **RF09 (Gamificação e Personalização):** O sistema deve possuir um módulo de conquistas que atribui medalhas virtuais e itens gráficos (namecards/banners) ao perfil do cliente ao atingir marcos automáticos de consumo. <!-- Precisamos fazer as medalhas, namecards e banners  -->
-<!-- Aqui em baixo tem uma possível resolução para a RF07-->
 - **RF10 (Gestão de Elenco/Direção):** O sistema deve disponibilizar páginas de perfil dedicadas para atores e diretores. O acesso a essas páginas deve ocorrer de forma fluida: seja por meio de clique direto nos cards de elenco/direção exibidos na tela de detalhes da obra, ou por meio de busca direta na aba "Explorar". Cada página dedicada deve conter biografia, foto, nacionalidade e a filmografia completa relacionada no sistema.
-  
+<!-- Aqui em cima tem uma possível resolução para a RF07-->
+
 
 ## Requisitos Não Funcionais (RNF)
 - **RNF01 (Usabilidade e Interface Web First):** A interface deve ser otimizada prioritariamente para desktop web, adotando um tema escuro minimalista (#121212) estruturado em grids e abas, livre de poluição visual e sem utilizar o amarelo de concorrentes. <!-- Evitando carrosséis excessivos no computador, usar em última instância talvez -->
