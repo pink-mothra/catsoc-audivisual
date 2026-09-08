@@ -31,5 +31,5 @@
 - **RNF11 (Submenu de Explorar):** Na aba "Explorar", a interface deve exibir um menu secundário horizontal para navegação rápida, permitindo alternar a visualização entre as abas: "Em alta" e "Recomendações".
 - **RNF12 (Submenu do Painel Admin):** Na aba "Painel Admin", a interface deve exibir um menu secundário para navegação gerencial, permitindo ao administrador alternar a visualização entre as abas: "Dashboard Analítico", "Gestão de Usuários", "Gestão de Catálogo" e "Denúncias/Moderação".
 - **RNF13 (Submenu de Estatísticas):** Na aba "Estatísticas", a interface deve exibir um menu secundário horizontal para navegação rápida, permitindo alternar a visualização entre as abas: "Tempo de Tela", "Gêneros", "Diretores" e "Atores".
-- **RNF14 (Integração de Moderação de Texto):** A validação de nomes de usuário e nomes de exibição (conforme regra de negócio de restrição de nomes) deve ser realizada via integração com uma API externa de moderação de conteúdo, garantindo a checagem em tempo real durante o fluxo de cadastro.
+- **RNF14 (Integração de Moderação de Texto):** A validação de nomes de usuário (conforme regra de negócio de restrição de nomes) deve ser realizada via integração com uma API externa de moderação de conteúdo, garantindo a checagem em tempo real durante o fluxo de cadastro.
 
