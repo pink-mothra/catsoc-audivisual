@@ -38,4 +38,3 @@
 - **RNF13 (Submenu de Estatísticas):** Na aba "Estatísticas", a interface deve exibir um menu secundário horizontal para navegação rápida, permitindo alternar a visualização entre as abas: "Tempo de Tela", "Gêneros", "Diretores" e "Atores".
 - **RNF14 (Integração de Moderação de Texto):** A validação de nomes de usuário (conforme regra de negócio de restrição de nomes) deve ser realizada via integração com uma API externa de moderação de conteúdo, garantindo a checagem em tempo real durante o fluxo de cadastro.
 - **RNF15 (Layout de Visualização Interna das Listas):** Ao acessar o conteúdo interno de uma lista, a interface deve apresentar divisores visuais claros e títulos de seção para cada formato de mídia presente nela. As obras devem ser organizadas em blocos ou grades independentes (ex: um bloco empilhado de Filmes, seguido por um de Séries), mantendo os formatos separados estruturalmente na mesma tela.
-
