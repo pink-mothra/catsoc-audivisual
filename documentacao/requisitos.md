@@ -20,8 +20,6 @@
 -  **RF18 (Agrupamento por Formato Interno às Listas):** O sistema deve tratar todas as classificações de catálogo (Assistindo, Assistidos, Pretendo Assistir, Abandonados) e as listas personalizadas do cliente como listas independentes. Ao abrir qualquer uma dessas listas para visualização, o sistema deve renderizar o conteúdo agrupando e separando as obras automaticamente em blocos categóricos baseados no formato da mídia (Filmes, Séries, Animações e Documentários).
 -  **RF19: "RF19 (Gestão de Episódios):** O sistema deve permitir que o cliente marque episódios individuais de uma série como assistidos, viabilizando o cálculo granular do tempo de tela, independentemente do status geral da obra
 
--  
--  
 ## Requisitos Não Funcionais (RNF)
 - **RNF01 (Usabilidade e Responsividade):** A interface deve garantir igual qualidade e otimização para desktop e mobile, seguindo a ordem de desenvolvimento desktop-first. O design deve adotar um tema minimalista  livre de poluição visual e sem utilizar excessivamente a cor amarela dos concorrentes. <!-- Evitando carrosséis excessivos no computador, usar em última instância talvez -->
 - **RNF02 (Desempenho de Busca e Indexação):** O retorno das consultas complexas na aba "Explorar", que cruzam múltiplos filtros avançados, deve ocorrer de forma ágil e sem travamentos, utilizando a aplicação de índices estruturados no banco de dados (Indexes) para otimizar o tempo de resposta.
