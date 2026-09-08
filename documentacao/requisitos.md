@@ -2,7 +2,7 @@
 ## Requisitos Funcionais (RF)
 - **RF01 (Gestão de Usuários):** O sistema deve permitir a criação, edição e inativação de contas para perfis de Cliente e Administrador, coletando nome, e-mail, data de nascimento, CPF, foto de perfil opcional e gênero.
 - **RF02 (Gestão de Catálogo):** O sistema deve manter um banco de dados global de obras audiovisuais, armazenando título, sinopse, formato (filme, série, anime, documentário), duração média, classificação indicativa e data de lançamento.  
-- **RF03 (Listas Pessoais):** O sistema deve permitir que o cliente adicione obras ao seu catálogo, e classifique-as com os estados: Assistindo, Assistido, Pretendo Assistir, Reassistido, Abandonado e Favorito.  
+- **RF03 (Listas Pessoais e Máquina de Estados):** O sistema deve permitir que o cliente adicione obras ao seu perfil e classifique-as obedecendo rigidamente a uma máquina de estados transicional entre os status: Assistindo, Assistido, Pretendo Assistir, Reassistido e Abandonado, recalculando automaticamente o impacto no tempo de tela e nas estatísticas conforme a transição for efetivada.  
 - **RF04 (Avaliações):** O sistema deve permitir que o cliente atribua uma nota numérica (de 1 a 10), marque como favorito e escreva uma opinião textual (review) para cada obra, com a opção de sinalizar "Contém Spoiler".  
 - **RF05 (Filtros Avançados e Exploração):** O sistema deve prover uma ferramenta de busca na aba "Explorar" que permita cruzar filtros avançados de gênero, minutagem máxima e nota mínima de avaliação, integrando categorias de mídias.  
 - **RF06 (Interação Social):** O sistema deve permitir o envio e aceite de solicitações de amizade, além de ser possível pesquisar perfis para conexões.
