@@ -28,5 +28,5 @@
 - **RNF08 (Navegação e Estrutura de Interface):** A interface deve apresentar um menu de navegação horizontal superior, estruturado em abas de fácil acesso, contendo obrigatoriamente as seções: Perfil, Catálogo, Explorar, Estatísticas, e, condicionalmente para administradores, o Painel Admin.
 - **RNF09 (Submenu de Catálogo):** Na aba "Catálogo", a interface deve exibir um menu secundário horizontal para filtragem rápida, permitindo alternar a visualização entre as abas: "Assistindo", "Assistidos", "Pretendo Assistir" e "Abandonados".
 - **RNF10 (Submenu de Perfil):** Na aba "Perfil", a interface deve exibir um menu secundário horizontal para organização, permitindo alternar a visualização entre as abas: "Amigos" e "Favoritos".
-- **RNF10 (Submenu de Explorar):** Na aba "Explorar", a interface deve exibir um menu secundário horizontal para navegação rápida, permitindo alternar a visualização entre as abas: "Em alta" e "Recomendações".
+- **RNF11 (Submenu de Explorar):** Na aba "Explorar", a interface deve exibir um menu secundário horizontal para navegação rápida, permitindo alternar a visualização entre as abas: "Em alta" e "Recomendações".
 
