@@ -1,7 +1,7 @@
 # Mural de Ideias e Inspirações
 Para evitar a dispersão de insights visuais, referências e debates conceituais realizados em canais outros de comunicação, a equipe institui o repositório do Git como o "Mural de Ideias e Inspirações" do PlotTwist. Todo o material de referência (prints do Figma, conceitos de design, rascunhos de lógica de negócio e debates abertos) será centralizado nesta pasta, garantindo rastreabilidade contínua, histórico de colaboração democrática e alinhamento contínuo entre os membros antes da codificação.
 
-- Alguns prints do Figma IA:
+- **Alguns prints do Figma IA:**
 ![Esboço da tela de perfil](https://github.com/user-attachments/assets/2640ab12-f99c-49fd-b4b7-7119856e740d) <img width="993" height="254" alt="captura de tela_7-9-2026_21431_www figma com" src="https://github.com/user-attachments/assets/61edaa6c-9e8e-4c91-978b-f520a347f170" />
 
 # 🎨 Diretrizes de UI/UX, Psicologia das Cores e Identidade Visual - PlotTwist
@@ -35,7 +35,7 @@ Nosso foco principal é uma experiência imersiva de "sala de cinema" no escuro.
 
 * **Tipografia e Contraste Neutro (`#F3F4F6` e `#9CA3AF`)**
   * ![Texto Principal](https://img.shields.io/badge/Texto_Principal-%23F3F4F6-F3F4F6?style=for-the-badge&labelColor=121212&color=F3F4F6)
-  * ![Texto Secundário](https://img.shields.io/badge/Texto-%239CA3AF-9CA3AF?style=for-the-badge)
+  * ![Texto Secundário](https://img.shields.io/badge/Texto_Secundário-%239CA3AF-9CA3AF?style=for-the-badge)
   * *Psicologia:* O uso de cinza-gelo suave em vez do branco puro evita o efeito "ofuscamento" em ambientes com pouca luz. A hierarquia separa títulos de alto impacto de metadados secundários (como tempo de duração e anos de lançamento), mantendo o fluxo de leitura limpo e dinâmico.
 
 ## 3. Paleta da Interface (Dark Mode)
