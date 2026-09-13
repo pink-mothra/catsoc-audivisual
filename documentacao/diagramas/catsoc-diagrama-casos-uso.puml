@@ -10,14 +10,13 @@ rectangle "catsoc" {
         usecase "Adicionar audiovisual\na lista" as UC_AddAudio
         usecase "Atualizar progresso" as UC_AtualizProg
         usecase "Avaliar audiovisual" as UC_AvaliarAudio
-        usecase "Planejar audiovisual" as UC_PlanAudio
         usecase "Remover audiovisual\nda lista" as UC_RemovAudio
+        usecase "Visualizar lista" as UC_VisLista
     }
 
 
     package "Perfil" {
         usecase "Visualizar perfil" as UC_VisPerfil
-        usecase "Visualizar lista" as UC_VisLista
         usecase "Visualizar conquistas" as UC_VisConq
         usecase "Visualizar estatísticas\ndo perfil" as UC_VisEstatPerfil
         usecase "Visualizar estatísticas\navançadas" as UC_EstatAvancadas
@@ -29,7 +28,6 @@ rectangle "catsoc" {
         UC_VisPerfil ..> UC_VisConq : <<include>>
         UC_VisPerfil ..> UC_VisEstatPerfil : <<include>>
 
-        UC_VisLista ..> UC_VisPerfil : <<extend>>
         UC_EstatAvancadas ..> UC_VisPerfil : <<extend>>
 
 
@@ -40,7 +38,6 @@ rectangle "catsoc" {
         UC_VisConq -[hidden]left- UC_VisPerfil
 
         UC_VisPerfil -[hidden]right- UC_VisEstatPerfil
-        UC_VisPerfil -[hidden]right- UC_VisLista
         UC_VisPerfil -[hidden]right- UC_EstatAvancadas
     }
 
@@ -62,7 +59,8 @@ rectangle "catsoc" {
 
 
     package "Administração" {
-        usecase "Gerenciar audiovisual" as UC_GerencAudio
+        usecase "Administrar plataforma" as UC_AdminPlataforma
+        usecase "Moderar plataforma" as UC_ModerarPlataforma
     }
 }
 
@@ -71,7 +69,8 @@ rectangle "catsoc" {
 ' Associações do Administrador
 ' =====================================
 
-admin -- UC_GerencAudio
+admin -- UC_AdminPlataforma
+admin -- UC_ModerarPlataforma
 admin -- UC_RealizBusca
 admin -- UC_VisPerfil
 
@@ -83,8 +82,8 @@ admin -- UC_VisPerfil
 usr -- UC_AddAudio
 usr -- UC_AtualizProg
 usr -- UC_AvaliarAudio
-usr -- UC_PlanAudio
 usr -- UC_RemovAudio
+usr -- UC_VisLista
 
 usr -- UC_VisPerfil
 
