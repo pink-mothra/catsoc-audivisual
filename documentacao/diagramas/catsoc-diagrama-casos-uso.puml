@@ -1,0 +1,95 @@
+@startuml
+left to right direction
+
+actor "Administrador" as admin
+actor "Cliente" as usr
+
+rectangle "catsoc" {
+
+    package "Catálogo" {
+        usecase "Adicionar audiovisual\na lista" as UC_AddAudio
+        usecase "Atualizar progresso" as UC_AtualizProg
+        usecase "Avaliar audiovisual" as UC_AvaliarAudio
+        usecase "Remover audiovisual\nda lista" as UC_RemovAudio
+        usecase "Visualizar lista" as UC_VisLista
+    }
+
+
+    package "Perfil" {
+        usecase "Visualizar perfil" as UC_VisPerfil
+        usecase "Visualizar conquistas" as UC_VisConq
+        usecase "Visualizar estatísticas\ndo perfil" as UC_VisEstatPerfil
+        usecase "Visualizar estatísticas\navançadas" as UC_EstatAvancadas
+
+        ' =========================
+        ' Relações reais
+        ' =========================
+
+        UC_VisPerfil ..> UC_VisConq : <<include>>
+        UC_VisPerfil ..> UC_VisEstatPerfil : <<include>>
+
+        UC_EstatAvancadas ..> UC_VisPerfil : <<extend>>
+
+
+        ' =========================
+        ' Controle do layout
+        ' =========================
+
+        UC_VisConq -[hidden]left- UC_VisPerfil
+
+        UC_VisPerfil -[hidden]right- UC_VisEstatPerfil
+        UC_VisPerfil -[hidden]right- UC_EstatAvancadas
+    }
+
+
+    package "Estatísticas" {
+        usecase "Visualizar estatísticas\nglobais" as UC_EstatGlob
+    }
+
+
+    package "Explorar" {
+        usecase "Realizar busca" as UC_RealizBusca
+        usecase "Buscar audiovisual" as UC_BuscAudio
+        usecase "Buscar perfil" as UC_BuscPerfil
+        usecase "Visualizar recomendações" as UC_VisRecom
+
+        UC_BuscAudio --|> UC_RealizBusca
+        UC_BuscPerfil --|> UC_RealizBusca
+    }
+
+
+    package "Administração" {
+        usecase "Administrar plataforma" as UC_AdminPlataforma
+        usecase "Moderar plataforma" as UC_ModerarPlataforma
+    }
+}
+
+
+' =====================================
+' Associações do Administrador
+' =====================================
+
+admin -- UC_AdminPlataforma
+admin -- UC_ModerarPlataforma
+admin -- UC_RealizBusca
+admin -- UC_VisPerfil
+
+
+' =====================================
+' Associações do Cliente
+' =====================================
+
+usr -- UC_AddAudio
+usr -- UC_AtualizProg
+usr -- UC_AvaliarAudio
+usr -- UC_RemovAudio
+usr -- UC_VisLista
+
+usr -- UC_VisPerfil
+
+usr -- UC_EstatGlob
+
+usr -- UC_RealizBusca
+usr -- UC_VisRecom
+
+@enduml
