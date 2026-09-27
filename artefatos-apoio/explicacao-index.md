@@ -2,9 +2,9 @@
 
 > Documentação do protótipo `index.html` para a disciplina de Construção de Aplicação Web.
 >
-> **Objetivo deste documento:** explicar o código de forma didática, permitindo que alguém que ainda está aprendendo HTML e CSS consiga localizar cada parte, entender como ela funciona, alterar o conteúdo, criar novos componentes e ampliar a interface sem precisar compreender a aplicação final inteira.
+> **Objetivo deste documento:** explicar o código de forma didática, permitindo que alguém que ainda está aprendendo HTML, CSS e JavaScript consiga localizar cada parte, entender como ela funciona, alterar o conteúdo, criar novos componentes e ampliar a interface sem precisar compreender a aplicação final inteira.
 >
-> **Escopo desta versão:** o protótipo foi construído deliberadamente com **HTML + CSS**, sem JavaScript próprio. A ideia desta etapa é demonstrar visualmente a interface, a navegação e os fluxos previstos para o sistema. A implementação real de API, banco de dados, autenticação, persistência, busca dinâmica e estatísticas calculadas fica para etapas posteriores.
+> **Escopo desta versão:** o protótipo continua sendo predominantemente **HTML + CSS**, mas passou a utilizar um pequeno bloco de **JavaScript próprio** para a simulação do login, diferenciação entre Cliente e Administrador e alguns ajustes simples de interface. Esse JavaScript **não implementa autenticação real**: não consulta banco de dados, não valida senha, não cria sessão e não protege rotas. A implementação real de API, banco de dados, autenticação, persistência, busca dinâmica e estatísticas calculadas continua reservada para etapas posteriores.
 
 ---
 
@@ -12,7 +12,7 @@
 
 O arquivo atual foi pensado como um protótipo visual. Por isso, algumas partes parecem interativas, mas não representam ainda uma implementação completa do sistema.
 
-O projeto usa HTML e CSS para criar, entre outras coisas:
+O projeto usa principalmente HTML e CSS e, em pontos específicos, um pequeno bloco de JavaScript. Entre as partes demonstradas estão:
 
 - tela de login demonstrativa;
 - navegação entre abas;
@@ -25,9 +25,9 @@ O projeto usa HTML e CSS para criar, entre outras coisas:
 - indicadores e gráficos;
 - layout responsivo.
 
-Esses comportamentos são obtidos com recursos do próprio HTML e CSS, principalmente `radio`, `checkbox`, `label`, `:checked`, `:target`, seletores de irmãos e atributos `data-*`.
+A maior parte desses comportamentos é obtida com recursos do próprio HTML e CSS, principalmente `radio`, `checkbox`, `label`, `:checked`, `:target`, seletores de irmãos e atributos `data-*`. O JavaScript foi introduzido somente onde o CSS não consegue resolver sozinho de forma adequada, como ler o texto digitado no campo de usuário e decidir se a conta demonstrativa é Cliente ou Administrador.
 
-O arquivo não contém JavaScript próprio. Também não deve ser interpretado como o sistema final. Os dados exibidos são dados de demonstração usados para mostrar como a interface poderá funcionar.
+O arquivo contém JavaScript próprio, mas ele é pequeno e demonstrativo. Ele serve principalmente para controlar o login visual das contas `Fernando` e `adm`, trocar nome/foto/status exibidos e liberar a aba administrativa quando necessário. O arquivo ainda não deve ser interpretado como o sistema final: os dados exibidos são de demonstração e não existe autenticação segura no navegador.
 
 ---
 
@@ -41,14 +41,15 @@ O arquivo não contém JavaScript próprio. Também não deve ser interpretado c
 - [6. Variáveis globais com `:root`](#6-variáveis-globais-com-root)
 - [7. Reset global](#7-reset-global)
 - [8. Estilos gerais de `html` e `body`](#8-estilos-gerais-de-html-e-body)
-- [9. O sistema de estados sem JavaScript](#9-o-sistema-de-estados-sem-javascript)
+- [9. O sistema de estados com HTML, CSS e JavaScript mínimo](#9-o-sistema-de-estados-com-html-css-e-javascript-mínimo)
 - [10. Por que `radio` precisa do atributo `name`](#10-por-que-radio-precisa-do-atributo-name)
 - [11. O seletor `~` é fundamental neste projeto](#11-o-seletor--é-fundamental-neste-projeto)
-- [12. Simulação do estado de login](#12-simulação-do-estado-de-login)
+- [12. Como funciona o login demonstrativo](#12-como-funciona-o-login-demonstrativo)
 - [13. Tela de login](#13-tela-de-login)
 - [14. Estrutura da aplicação principal](#14-estrutura-da-aplicação-principal)
 - [15. Cabeçalho principal](#15-cabeçalho-principal)
-- [16. Usuário e botão de saída](#16-usuário-e-botão-de-saída)
+- [16. Usuário, perfil e botão de saída](#16-usuário-perfil-e-botão-de-saída)
+- [16.1. JavaScript do protótipo explicado do zero](#161-javascript-do-protótipo-explicado-do-zero)
 - [17. Sidebar](#17-sidebar)
 - [18. Submenus contextuais da sidebar](#18-submenus-contextuais-da-sidebar)
 - [19. Sidebar do Perfil](#19-sidebar-do-perfil)
@@ -129,7 +130,7 @@ O arquivo não contém JavaScript próprio. Também não deve ser interpretado c
 
 # 2. Mapa rápido do arquivo
 
-O `index.html` possui aproximadamente 2.000 linhas e está organizado em duas grandes partes:
+O `index.html` atual cresceu bastante em relação à primeira versão e possui milhares de linhas. Ele continua organizado principalmente entre `<head>`/CSS, `<body>`/HTML e um pequeno `<script>` próximo ao final do documento:
 
 ```text
 index.html
@@ -163,7 +164,12 @@ index.html
     │       ├── Catálogo
     │       ├── Audiovisual
     │       └── Estatísticas
-    └── modais
+    ├── modais
+└── <script>
+    ├── referências ao DOM
+    ├── contas demonstrativas
+    ├── funções de login
+    └── eventos
 ```
 
 ### Localização aproximada no código atual
@@ -199,18 +205,18 @@ No editor de código, use `Ctrl + F` e pesquise por:
 |---|---|
 | Cores principais | `:root` |
 | Nome PlotTwist | `<title>`, `brand-title` |
-| Login | `login-view` |
+| Login | `login-view`, `login-submit`, `function login()` |
 | Usuário do login | `login-username` |
 | Senha demonstrativa | `login-password` |
 | Abas | `name="main-tab"` |
 | Perfil | `view-perfil` |
 | Catálogo | `view-catalogo` |
-| Audiovisual | `view-audiovisual` |
+| Explorar | `view-explorar` |
 | Estatísticas | `view-estatisticas` |
 | Sidebar | `sidebar-drawer` |
 | Opções do perfil | `sidebar-perfil` |
 | Filtros do catálogo | `name="cat-filter"` |
-| Filtros audiovisuais | `name="av-filter"` |
+| Seções de Explorar | `name="explore-section"` |
 | Cards | `media-card` |
 | Status | `data-status` |
 | Favoritos | `data-fav` |
@@ -447,22 +453,28 @@ html, body {
 
 ---
 
-# 9. O sistema de estados sem JavaScript
+# 9. O sistema de estados com HTML, CSS e JavaScript mínimo
 
-Essa é a parte mais importante do projeto para entender como as interações funcionam sem JavaScript.
+Essa é uma das partes mais importantes para entender a arquitetura atual.
 
-O código usa inputs invisíveis:
+O projeto **não virou uma aplicação JavaScript**. A maior parte da navegação continua usando estados do próprio HTML, principalmente `radio` e `checkbox`, e o CSS continua decidindo o que aparece ou desaparece.
+
+O JavaScript entrou apenas em pontos em que precisamos ler ou alterar informações de maneira que CSS sozinho não consegue fazer.
+
+Os principais controles invisíveis do começo do `<body>` incluem:
 
 ```html
-<input type="checkbox" id="auth-state" class="state-toggle" checked>
+<input type="checkbox" id="auth-state" class="state-toggle">
+<input type="checkbox" id="admin-role-state" class="state-toggle">
 
 <input type="radio" name="main-tab" id="tab-perfil-radio" class="state-toggle" checked>
 <input type="radio" name="main-tab" id="tab-catalogo-radio" class="state-toggle">
-<input type="radio" name="main-tab" id="tab-audiovisual-radio" class="state-toggle">
+<input type="radio" name="main-tab" id="tab-explorar-radio" class="state-toggle">
 <input type="radio" name="main-tab" id="tab-estatisticas-radio" class="state-toggle">
+<input type="radio" name="main-tab" id="tab-gerenciar-radio" class="state-toggle">
 ```
 
-O CSS esconde esses inputs:
+O CSS esconde esses controles:
 
 ```css
 .state-toggle {
@@ -475,7 +487,7 @@ O CSS esconde esses inputs:
 }
 ```
 
-A ideia é usar o estado do próprio HTML como uma espécie de memória visual.
+Mesmo invisíveis, eles continuam possuindo estado.
 
 Um `checkbox` pode estar:
 
@@ -489,13 +501,55 @@ ou:
 desmarcado
 ```
 
-Um grupo de `radio` pode ter apenas uma opção selecionada.
+Um grupo de `radio` permite apenas uma opção selecionada por vez.
 
-O CSS consegue verificar esse estado com:
+O CSS consegue testar esse estado com:
 
 ```css
 :checked
 ```
+
+## 9.1 Onde o JavaScript entra
+
+O JavaScript atual altera alguns desses estados programaticamente.
+
+Por exemplo:
+
+```javascript
+authState.checked = true;
+```
+
+significa:
+
+> marque o checkbox `auth-state`.
+
+Depois disso, o JavaScript não precisa esconder manualmente a tela de login. O CSS já possui regras que reagem ao `:checked`.
+
+Da mesma forma:
+
+```javascript
+adminRoleState.checked = true;
+```
+
+marca o estado de Administrador. O CSS percebe esse estado e libera a aba `Gerenciar`.
+
+Portanto, a arquitetura pode ser resumida assim:
+
+```text
+JavaScript
+    ↓
+lê o usuário e altera estados
+
+checkbox / radio
+    ↓
+guardam o estado visual
+
+CSS :checked
+    ↓
+mostra ou esconde componentes
+```
+
+Essa separação é proposital. O JavaScript decide **quem está entrando**. O CSS continua decidindo **como a interface deve reagir ao estado**.
 
 ---
 
@@ -591,15 +645,28 @@ Essa é uma das regras estruturais mais importantes do projeto.
 
 ---
 
-# 12. Simulação do estado de login
+# 12. Como funciona o login demonstrativo
 
-O primeiro controle do `<body>` é:
+O login atual usa dois estados diferentes:
 
 ```html
-<input type="checkbox" id="auth-state" class="state-toggle" checked>
+<input type="checkbox" id="auth-state" class="state-toggle">
+<input type="checkbox" id="admin-role-state" class="state-toggle">
 ```
 
-O CSS usa esse estado assim:
+Eles não significam a mesma coisa.
+
+## 12.1 `auth-state`: o usuário está dentro ou fora?
+
+`auth-state` representa apenas se a interface está no estado de usuário autenticado.
+
+Quando está desmarcado:
+
+```text
+auth-state = false
+```
+
+o CSS mostra a tela de login e esconde a aplicação:
 
 ```css
 #auth-state:not(:checked) ~ #login-view {
@@ -609,7 +676,17 @@ O CSS usa esse estado assim:
 #auth-state:not(:checked) ~ #app-view {
   display: none;
 }
+```
 
+Quando está marcado:
+
+```text
+auth-state = true
+```
+
+acontece o contrário:
+
+```css
 #auth-state:checked ~ #login-view {
   display: none;
 }
@@ -619,83 +696,195 @@ O CSS usa esse estado assim:
 }
 ```
 
-Quando `auth-state` está marcado:
+Então:
 
 ```text
-login escondido
-app visível
+auth-state desmarcado
+        ↓
+login aparece
+app desaparece
+
+auth-state marcado
+        ↓
+login desaparece
+app aparece
 ```
 
-Quando fica desmarcado:
+## 12.2 `admin-role-state`: o usuário é Administrador?
+
+O segundo checkbox representa o papel da conta demonstrativa:
+
+```html
+<input type="checkbox" id="admin-role-state" class="state-toggle">
+```
+
+Quando ele está desmarcado, o usuário é tratado visualmente como Cliente.
+
+Quando está marcado, a interface é tratada como Administrador.
+
+A aba administrativa começa escondida:
+
+```css
+#label-tab-gerenciar {
+  display: none;
+}
+```
+
+Ela só aparece quando o estado administrativo está marcado:
+
+```css
+#admin-role-state:checked ~ #app-view .top-header #label-tab-gerenciar {
+  display: inline-block;
+}
+```
+
+Também existe uma proteção visual adicional:
+
+```css
+#admin-role-state:not(:checked) ~ #app-view #view-gerenciar,
+#admin-role-state:not(:checked) ~ #app-view #sidebar-gerenciar {
+  display: none !important;
+}
+```
+
+Isso impede que a tela e a sidebar administrativas permaneçam visíveis para a conta Cliente por causa de algum estado anterior da interface.
+
+## 12.3 Os dois estados juntos
+
+Para `Fernando`:
 
 ```text
-login visível
-app escondido
+auth-state       = marcado
+admin-role-state = desmarcado
 ```
 
-### Importante
+Resultado:
 
-Isso representa apenas um **estado visual de autenticação** do protótipo.
+```text
+aplicação aberta
+Gerenciar escondido
+@Fernando no cabeçalho
+perfil de Fernando
+```
 
-Não há, nesta etapa:
+Para `adm`:
 
-- validação real de usuário;
-- validação real de senha;
-- sessão;
-- token;
-- banco de dados;
-- proteção de páginas;
-- autenticação no servidor.
+```text
+auth-state       = marcado
+admin-role-state = marcado
+```
 
-Esse detalhe deve ser lembrado quando o projeto evoluir para a implementação real.
+Resultado:
+
+```text
+aplicação aberta
+Gerenciar visível
+@adm no cabeçalho
+perfil demonstrativo do Administrador
+```
+
+Isso é importante: **estar logado não significa automaticamente ser Administrador**.
+
+São duas decisões diferentes.
+
+## 12.4 Por que o login precisou de JavaScript?
+
+Na versão antiga, clicar em `Entrar` apenas alternava um checkbox usando `<label for="auth-state">`.
+
+Isso permitia trocar de tela, mas não permitia verificar o conteúdo digitado no campo de usuário.
+
+CSS consegue saber coisas como:
+
+```css
+input:checked
+input:focus
+```
+
+mas não é apropriado para fazer uma lógica como:
+
+```text
+se o texto digitado for "Fernando", entre como Cliente;
+se o texto digitado for "adm", entre como Administrador.
+```
+
+Para isso, o JavaScript lê:
+
+```javascript
+usernameInput.value
+```
+
+procura a conta correspondente e então configura os estados da interface.
+
+## 12.5 Importante: isso não é autenticação real
+
+Apesar de chamarmos essa parte de "login", tecnicamente ela ainda é uma **simulação de autenticação para o protótipo**.
+
+Não existe nesta etapa:
+
+- consulta ao banco de dados;
+- comparação segura de senha;
+- hash de senha;
+- token de sessão;
+- cookie de autenticação;
+- proteção de rotas no servidor;
+- autorização real;
+- bloqueio contra alguém alterar o HTML pelo DevTools.
+
+A senha digitada **não é validada**.
+
+As duas contas demonstrativas são:
+
+```text
+Fernando → Cliente
+adm      → Administrador
+```
+
+O objetivo é mostrar visualmente como a interface muda de acordo com o perfil do usuário.
+
+Na aplicação real, quem decide se uma conta é Cliente ou Administrador deve ser o backend, e não o JavaScript que roda no navegador.
 
 ---
 
 # 13. Tela de login
 
-A estrutura começa em:
+A tela começa em:
 
 ```html
 <div id="login-view" class="login-wrapper">
 ```
 
-Ela possui três partes principais:
+Ela possui, de maneira simplificada:
 
 ```text
 login-wrapper
 ├── login-backdrop-grid
 └── login-card
     ├── logo-badge
-    ├── form-group / usuário
-    ├── form-group / senha
-    ├── botão visual Entrar
-    └── login-helper
+    ├── campo de usuário
+    ├── campo de senha
+    ├── botão Entrar
+    ├── Criar conta
+    ├── Esqueci minha senha
+    ├── mensagem de erro
+    └── contas de demonstração
 ```
-
----
 
 ## 13.1 Fundo do login
 
 ```html
 <div class="login-backdrop-grid">
   <img src="..." alt="poster">
-  <img src="..." alt="poster">
-  <img src="..." alt="poster">
-  <img src="..." alt="poster">
-  <img src="..." alt="poster">
-  <img src="..." alt="poster">
+  ...
 </div>
 ```
 
 O CSS transforma essas imagens em uma grade de fundo.
 
-Se quiser substituir as imagens, procure exatamente por:
+Para localizar essa área:
 
 ```text
 login-backdrop-grid
 ```
-
----
 
 ## 13.2 Cartão de login
 
@@ -703,97 +892,127 @@ login-backdrop-grid
 <div class="login-card">
 ```
 
-Essa caixa central recebe o formulário visual.
+É a caixa central que contém os campos e ações.
 
-O tamanho máximo é definido por:
+## 13.3 Campo de usuário
+
+O campo atual é:
+
+```html
+<label class="form-label" for="login-username">Usuário</label>
+<input
+  type="text"
+  id="login-username"
+  class="form-input"
+  value="Fernando"
+  autocomplete="username"
+>
+```
+
+O `id` é muito importante porque o JavaScript procura exatamente:
+
+```javascript
+document.getElementById('login-username')
+```
+
+Depois pode acessar o conteúdo digitado usando:
+
+```javascript
+usernameInput.value
+```
+
+## 13.4 Campo de senha
+
+```html
+<label class="form-label" for="login-password">Senha</label>
+<input
+  type="password"
+  id="login-password"
+  class="form-input"
+  value="••••••"
+  autocomplete="current-password"
+>
+```
+
+`type="password"` esconde visualmente os caracteres.
+
+No protótipo atual, porém, a senha **não é comparada com nenhum valor**.
+
+O JavaScript guarda uma referência ao campo porque também permite pressionar `Enter` dentro dele para iniciar o fluxo demonstrativo.
+
+## 13.5 O botão `Entrar`
+
+Agora o controle é um botão HTML real:
+
+```html
+<button type="button" id="login-submit" class="btn-login">
+  Entrar
+</button>
+```
+
+Na versão antiga ele era um `label`.
+
+Agora ele precisa ser um botão porque o JavaScript escuta o clique:
+
+```javascript
+loginButton.addEventListener('click', login);
+```
+
+Tradução:
+
+> quando o botão `loginButton` receber um clique, execute a função `login`.
+
+## 13.6 Mensagem de erro
+
+O HTML possui:
+
+```html
+<div id="login-error" class="login-error">
+  Usuário de demonstração inválido. Use Fernando ou adm.
+</div>
+```
+
+Por padrão o CSS esconde:
 
 ```css
-.login-card {
-  width: 100%;
-  max-width: 380px;
+.login-error {
+  display: none;
 }
 ```
 
-Assim o cartão não fica exageradamente largo em telas grandes.
+Quando o JavaScript adiciona a classe `visible`:
 
----
-
-## 13.3 Logo
-
-```html
-<div class="logo-badge">
-  <span class="logo-text">
-    <span class="logo-cyan">Plot</span>
-    <span class="logo-orange">Twist</span>
-  </span>
-</div>
+```javascript
+loginError.classList.add('visible');
 ```
 
-A divisão em duas `span` permite colorir `Plot` e `Twist` separadamente.
+o CSS passa a exibir:
 
-Para alterar o nome visual do aplicativo, altere este trecho e também o título da página:
-
-```html
-<title>PlotTwist</title>
+```css
+.login-error.visible {
+  display: block;
+}
 ```
 
----
+Observe a divisão de responsabilidades:
 
-## 13.4 Campo de usuário
-
-```html
-<div class="form-group">
-  <label class="form-label" for="login-username">Usuário</label>
-  <input type="text" id="login-username" class="form-input" value="jobson_frio" autocomplete="username">
-</div>
+```text
+JavaScript → adiciona/remove a classe
+CSS        → decide como a classe aparece
 ```
 
-O `label` descreve o campo.
+## 13.7 Criar conta e recuperar senha
 
-O atributo:
-
-```html
-for="login-username"
-```
-
-aponta para:
+A tela também possui:
 
 ```html
-id="login-username"
+<a href="#modal-signup" class="auth-secondary-link">Criar conta</a>
+<a href="#modal-forgot-password" class="auth-secondary-link">Esqueci minha senha</a>
 ```
 
-Essa relação conecta o rótulo ao campo.
+Esses fluxos continuam sendo representações visuais através dos modais do protótipo.
 
-O `value` é apenas um valor de demonstração.
-
----
-
-## 13.5 Campo de senha
-
-```html
-<div class="form-group">
-  <label class="form-label" for="login-password">Senha</label>
-  <input type="password" id="login-password" class="form-input" value="••••••" autocomplete="current-password">
-</div>
-```
-
-O `type="password"` faz o navegador tratar o campo como senha.
-
-Ainda assim, neste protótipo, o conteúdo não é validado.
-
----
-
-## 13.6 O botão "Entrar"
-
-O projeto usa um `label` para alterar o checkbox de autenticação:
-
-```html
-<label for="auth-state" class="btn-login">Entrar</label>
-```
-
-Como o `label` aponta para `auth-state`, clicar nele altera o checkbox.
-
-É esse clique que faz o CSS trocar a tela de login pela aplicação.
+O cadastro, confirmação de e-mail e redefinição de senha não conversam com um servidor real nesta etapa.
 
 ---
 
@@ -865,12 +1084,13 @@ for="tab-perfil-radio"
 <nav class="top-nav">
   <label for="tab-perfil-radio" id="label-tab-perfil" class="nav-tab-btn">Perfil</label>
   <label for="tab-catalogo-radio" id="label-tab-catalogo" class="nav-tab-btn">Catálogo</label>
-  <label for="tab-audiovisual-radio" id="label-tab-audiovisual" class="nav-tab-btn">Audiovisual</label>
+  <label for="tab-explorar-radio" id="label-tab-explorar" class="nav-tab-btn">Explorar</label>
   <label for="tab-estatisticas-radio" id="label-tab-estatisticas" class="nav-tab-btn">Estatísticas</label>
+  <label for="tab-gerenciar-radio" id="label-tab-gerenciar" class="nav-tab-btn">Gerenciar</label>
 </nav>
 ```
 
-Esses quatro elementos são os controles visuais das abas.
+Esses cinco elementos são os controles visuais das abas. `Gerenciar` existe no HTML, mas só é exibido quando o estado de Administrador está ativo.
 
 A regra que pinta a aba ativa é:
 
@@ -898,26 +1118,1502 @@ aparência de aba ativa
 
 ---
 
-# 16. Usuário e botão de saída
+# 16. Usuário, perfil e botão de saída
+
+O cabeçalho atual usa elementos com `id` para permitir que o JavaScript troque os dados de acordo com a conta que entrou:
 
 ```html
-<div class="user-actions">
-  <div class="user-badge">
-    <img src="..." alt="Avatar" class="user-avatar">
-    <span class="user-handle">@jobson_frio</span>
-  </div>
-
-  <label for="auth-state" class="btn-logout">Sair</label>
+<div class="user-badge">
+  <img
+    id="header-user-avatar"
+    src="..."
+    alt="Avatar"
+    class="user-avatar"
+  >
+  <span id="header-user-handle" class="user-handle">@Fernando</span>
 </div>
 ```
 
-O botão `Sair` aponta novamente para o checkbox:
+Por que os `id` são importantes?
+
+Porque o JavaScript faz:
+
+```javascript
+const headerAvatar = document.getElementById('header-user-avatar');
+const headerHandle = document.getElementById('header-user-handle');
+```
+
+Depois consegue alterar:
+
+```javascript
+headerHandle.textContent = account.handle;
+headerAvatar.src = account.avatar;
+```
+
+Assim não precisamos criar um cabeçalho inteiro para Fernando e outro cabeçalho inteiro para `adm`.
+
+Existe apenas um cabeçalho, e os dados são substituídos.
+
+## 16.1 O botão `Sair`
+
+O item é:
+
+```html
+<label
+  for="auth-state"
+  id="logout-action"
+  onclick="this.closest('details').removeAttribute('open')"
+>
+  Sair
+</label>
+```
+
+Ele ainda aproveita o mecanismo do checkbox.
+
+Como aponta para:
 
 ```html
 for="auth-state"
 ```
 
-Quando o checkbox é desmarcado, as regras CSS exibem `#login-view` e escondem `#app-view`.
+o clique desmarca `auth-state`.
+
+O CSS então volta a mostrar o login e esconder a aplicação.
+
+O pequeno `onclick`:
+
+```javascript
+this.closest('details').removeAttribute('open')
+```
+
+fecha o menu `<details>` do usuário.
+
+Além disso, no bloco JavaScript principal existe um evento para limpar estados visuais relacionados à saída:
+
+```javascript
+logoutAction.addEventListener('click', function () {
+  profileTab.checked = true;
+  loginError.classList.remove('visible');
+});
+```
+
+Ele:
+
+1. deixa a aba Perfil preparada como tela principal para a próxima entrada;
+2. remove uma eventual mensagem de erro visível.
+
+---
+
+# 16.1. JavaScript do protótipo explicado do zero
+
+Esta seção foi escrita pensando em quem **nunca estudou JavaScript**.
+
+O JavaScript atual fica perto do final do arquivo, antes de:
+
+```html
+</body>
+</html>
+```
+
+Isso é vantajoso porque, quando o navegador chega ao `<script>`, os elementos HTML que o código procura já foram lidos e criados.
+
+O bloco atual é:
+
+```javascript
+(function () {
+  const authState = document.getElementById('auth-state');
+  const adminRoleState = document.getElementById('admin-role-state');
+  const usernameInput = document.getElementById('login-username');
+  const passwordInput = document.getElementById('login-password');
+  const loginButton = document.getElementById('login-submit');
+  const loginError = document.getElementById('login-error');
+  const logoutAction = document.getElementById('logout-action');
+  const profileTab = document.getElementById('tab-perfil-radio');
+
+  const headerAvatar = document.getElementById('header-user-avatar');
+  const headerHandle = document.getElementById('header-user-handle');
+  const profileAvatar = document.getElementById('profile-user-avatar');
+  const profileName = document.getElementById('profile-user-name');
+  const profileStatus = document.getElementById('profile-user-status');
+  const profileEdit = document.getElementById('profile-section-edit');
+  const menuEditProfile = document.getElementById('menu-edit-profile');
+  const editDisplayName = document.getElementById('edit-display-name');
+  const editAvatarPreview = document.getElementById('edit-profile-avatar-preview');
+
+  const accounts = {
+    fernando: {
+      isAdmin: false,
+      handle: '@Fernando',
+      name: 'Fernando',
+      avatar: '...',
+      status: 'Amante da sétima arte'
+    },
+    adm: {
+      isAdmin: true,
+      handle: '@adm',
+      name: 'adm',
+      avatar: '...',
+      status: 'Administrador da plataforma'
+    }
+  };
+
+  function normalizeUsername(value) {
+    return value.trim().replace(/^@/, '').toLowerCase();
+  }
+
+  function applyAccount(account) {
+    adminRoleState.checked = account.isAdmin;
+    headerHandle.textContent = account.handle;
+    headerAvatar.src = account.avatar;
+    headerAvatar.alt = 'Avatar de ' + account.name;
+
+    profileName.textContent = account.name;
+    profileAvatar.src = account.avatar;
+    profileAvatar.alt = 'Foto de perfil de ' + account.name;
+    profileStatus.textContent = account.status;
+
+    editDisplayName.value = account.name;
+    editAvatarPreview.src = account.avatar;
+    editAvatarPreview.alt = 'Prévia da foto de perfil de ' + account.name;
+
+    profileTab.checked = true;
+  }
+
+  function login() {
+    const username = normalizeUsername(usernameInput.value);
+    const account = accounts[username];
+
+    if (!account) {
+      loginError.classList.add('visible');
+      authState.checked = false;
+      return;
+    }
+
+    loginError.classList.remove('visible');
+    applyAccount(account);
+    authState.checked = true;
+  }
+
+  loginButton.addEventListener('click', login);
+
+  usernameInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') login();
+  });
+
+  passwordInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') login();
+  });
+
+  menuEditProfile.addEventListener('click', function () {
+    profileTab.checked = true;
+    profileEdit.checked = true;
+    const menu = this.closest('details');
+    if (menu) menu.removeAttribute('open');
+  });
+
+  logoutAction.addEventListener('click', function () {
+    profileTab.checked = true;
+    loginError.classList.remove('visible');
+  });
+})();
+```
+
+Agora vamos desmontar absolutamente cada parte.
+
+## 16.1.1 O que é `<script>`?
+
+JavaScript dentro de uma página HTML é colocado entre:
+
+```html
+<script>
+  // JavaScript
+</script>
+```
+
+HTML descreve a estrutura.
+
+CSS descreve a aparência.
+
+JavaScript executa instruções.
+
+Uma comparação simples:
+
+```text
+HTML       → quais peças existem
+CSS        → como as peças parecem
+JavaScript → o que acontece quando alguma coisa ocorre
+```
+
+No protótipo, JavaScript não constrói a aplicação inteira. Ele apenas complementa a estrutura HTML/CSS.
+
+## 16.1.2 O que é o DOM?
+
+Quando o navegador lê o HTML, ele cria uma representação da página chamada **DOM**, de *Document Object Model*.
+
+Podemos imaginar:
+
+```html
+<body>
+  <input id="login-username">
+  <button id="login-submit">Entrar</button>
+</body>
+```
+
+como uma árvore:
+
+```text
+document
+└── body
+    ├── input#login-username
+    └── button#login-submit
+```
+
+JavaScript consegue procurar elementos nessa árvore e modificá-los.
+
+A palavra:
+
+```javascript
+document
+```
+
+representa o documento HTML carregado.
+
+## 16.1.3 O que significa `const`?
+
+Exemplo:
+
+```javascript
+const authState = document.getElementById('auth-state');
+```
+
+`const` cria uma variável cujo vínculo não será substituído depois.
+
+Podemos ler como:
+
+> crie uma referência chamada `authState` e guarde nela o elemento HTML de id `auth-state`.
+
+Não confunda:
+
+```javascript
+authState
+```
+
+com:
+
+```html
+id="auth-state"
+```
+
+`authState` é o nome da variável JavaScript.
+
+`auth-state` é o `id` do elemento HTML.
+
+Poderíamos escrever:
+
+```javascript
+const qualquerNome = document.getElementById('auth-state');
+```
+
+e funcionaria.
+
+Usamos `authState` porque o nome explica o que a variável representa.
+
+## 16.1.4 `document.getElementById()`
+
+Esta função:
+
+```javascript
+document.getElementById('login-username')
+```
+
+significa:
+
+> procure no documento o elemento cujo `id` é `login-username`.
+
+Se o HTML contém:
+
+```html
+<input id="login-username">
+```
+
+a função devolve uma referência para esse elemento.
+
+Então:
+
+```javascript
+const usernameInput = document.getElementById('login-username');
+```
+
+permite que linhas posteriores usem:
+
+```javascript
+usernameInput.value
+```
+
+em vez de procurar o elemento novamente.
+
+## 16.1.5 Todas as referências iniciais
+
+Este grupo:
+
+```javascript
+const authState = document.getElementById('auth-state');
+const adminRoleState = document.getElementById('admin-role-state');
+const usernameInput = document.getElementById('login-username');
+const passwordInput = document.getElementById('login-password');
+const loginButton = document.getElementById('login-submit');
+const loginError = document.getElementById('login-error');
+const logoutAction = document.getElementById('logout-action');
+const profileTab = document.getElementById('tab-perfil-radio');
+```
+
+guarda referências para:
+
+| Variável JavaScript | Elemento HTML | Para que é usada |
+|---|---|---|
+| `authState` | `#auth-state` | saber/controlar se o app está aberto |
+| `adminRoleState` | `#admin-role-state` | controlar a permissão visual de Admin |
+| `usernameInput` | `#login-username` | ler o nome digitado |
+| `passwordInput` | `#login-password` | detectar `Enter` no campo de senha |
+| `loginButton` | `#login-submit` | detectar clique em Entrar |
+| `loginError` | `#login-error` | mostrar/esconder erro |
+| `logoutAction` | `#logout-action` | reagir ao clique em Sair |
+| `profileTab` | `#tab-perfil-radio` | voltar a navegação principal para Perfil |
+
+Depois temos:
+
+```javascript
+const headerAvatar = document.getElementById('header-user-avatar');
+const headerHandle = document.getElementById('header-user-handle');
+const profileAvatar = document.getElementById('profile-user-avatar');
+const profileName = document.getElementById('profile-user-name');
+const profileStatus = document.getElementById('profile-user-status');
+const profileEdit = document.getElementById('profile-section-edit');
+const menuEditProfile = document.getElementById('menu-edit-profile');
+const editDisplayName = document.getElementById('edit-display-name');
+const editAvatarPreview = document.getElementById('edit-profile-avatar-preview');
+```
+
+Essas referências permitem trocar os dados visuais do usuário e abrir a área de edição de perfil.
+
+## 16.1.6 O objeto `accounts`
+
+O código possui:
+
+```javascript
+const accounts = {
+  fernando: {
+    isAdmin: false,
+    handle: '@Fernando',
+    name: 'Fernando',
+    avatar: '...',
+    status: 'Amante da sétima arte'
+  },
+  adm: {
+    isAdmin: true,
+    handle: '@adm',
+    name: 'adm',
+    avatar: '...',
+    status: 'Administrador da plataforma'
+  }
+};
+```
+
+Isso é um **objeto JavaScript**.
+
+Para quem está começando, pense nele como uma pequena tabela de dados escrita diretamente no código.
+
+Estrutura mental:
+
+```text
+accounts
+│
+├── fernando
+│   ├── isAdmin = false
+│   ├── handle  = @Fernando
+│   ├── name    = Fernando
+│   ├── avatar  = ...
+│   └── status  = Amante da sétima arte
+│
+└── adm
+    ├── isAdmin = true
+    ├── handle  = @adm
+    ├── name    = adm
+    ├── avatar  = ...
+    └── status  = Administrador da plataforma
+```
+
+`false` e `true` são valores booleanos.
+
+Booleano significa que só existem duas possibilidades principais:
+
+```text
+true  → verdadeiro
+false → falso
+```
+
+Então:
+
+```javascript
+isAdmin: false
+```
+
+significa que Fernando não é Administrador.
+
+E:
+
+```javascript
+isAdmin: true
+```
+
+significa que `adm` é Administrador.
+
+Isso **não é um banco de dados**.
+
+As contas estão escritas no próprio arquivo e qualquer pessoa pode vê-las abrindo o código.
+
+Por isso elas servem somente para demonstração.
+
+## 16.1.7 A função `normalizeUsername`
+
+```javascript
+function normalizeUsername(value) {
+  return value.trim().replace(/^@/, '').toLowerCase();
+}
+```
+
+Primeiro, o formato de uma função:
+
+```javascript
+function nomeDaFuncao(parametro) {
+  // instruções
+}
+```
+
+Aqui:
+
+```javascript
+function normalizeUsername(value)
+```
+
+cria uma função chamada `normalizeUsername`.
+
+`value` é o parâmetro: o valor que será entregue à função.
+
+Quando fazemos:
+
+```javascript
+normalizeUsername(usernameInput.value)
+```
+
+o texto digitado pelo usuário entra na função como `value`.
+
+### `trim()`
+
+```javascript
+value.trim()
+```
+
+remove espaços do começo e do fim.
+
+Exemplo:
+
+```text
+"   Fernando   "
+```
+
+vira:
+
+```text
+"Fernando"
+```
+
+### `replace(/^@/, '')`
+
+Depois:
+
+```javascript
+.replace(/^@/, '')
+```
+
+remove um `@` caso ele esteja no início.
+
+A parte:
+
+```javascript
+/^@/
+```
+
+é uma **expressão regular**, ou regex.
+
+Não é preciso dominar regex para entender este caso.
+
+Aqui:
+
+```text
+^  → começo do texto
+@  → caractere @
+```
+
+Portanto:
+
+```text
+@Fernando
+```
+
+vira:
+
+```text
+Fernando
+```
+
+### `toLowerCase()`
+
+Por último:
+
+```javascript
+.toLowerCase()
+```
+
+transforma tudo em letras minúsculas.
+
+Então:
+
+```text
+Fernando
+FERNANDO
+fernando
+FeRnAnDo
+```
+
+todos viram:
+
+```text
+fernando
+```
+
+A função inteira:
+
+```javascript
+return value.trim().replace(/^@/, '').toLowerCase();
+```
+
+pode ser lida como:
+
+> pegue o texto, retire espaços externos, retire `@` inicial, converta para minúsculas e devolva o resultado.
+
+`return` significa:
+
+> devolva este resultado para quem chamou a função.
+
+## 16.1.8 Por que encadear funções com ponto?
+
+Observe:
+
+```javascript
+value.trim().replace(/^@/, '').toLowerCase()
+```
+
+Cada etapa devolve uma nova string e a etapa seguinte continua trabalhando sobre ela.
+
+Podemos imaginar:
+
+```text
+"  @Fernando  "
+        ↓ trim()
+"@Fernando"
+        ↓ replace()
+"Fernando"
+        ↓ toLowerCase()
+"fernando"
+```
+
+## 16.1.9 A função `applyAccount`
+
+```javascript
+function applyAccount(account) {
+```
+
+Essa função recebe um objeto de conta.
+
+Se recebeu a conta de `adm`, `account` representa:
+
+```javascript
+{
+  isAdmin: true,
+  handle: '@adm',
+  name: 'adm',
+  ...
+}
+```
+
+Então podemos acessar propriedades com ponto:
+
+```javascript
+account.isAdmin
+account.handle
+account.name
+account.avatar
+account.status
+```
+
+### Definindo se é Admin
+
+```javascript
+adminRoleState.checked = account.isAdmin;
+```
+
+Se:
+
+```javascript
+account.isAdmin === true
+```
+
+o checkbox administrativo fica marcado.
+
+Se:
+
+```javascript
+account.isAdmin === false
+```
+
+fica desmarcado.
+
+Essa é a linha que conecta a conta escolhida à permissão visual da interface.
+
+### Alterando texto
+
+```javascript
+headerHandle.textContent = account.handle;
+```
+
+`textContent` representa o texto dentro de um elemento HTML.
+
+Se:
+
+```javascript
+account.handle === '@adm'
+```
+
+o conteúdo:
+
+```html
+<span id="header-user-handle">@Fernando</span>
+```
+
+passa visualmente a ser:
+
+```html
+<span id="header-user-handle">@adm</span>
+```
+
+O HTML original não é reescrito no arquivo em disco.
+
+A mudança acontece apenas na página carregada no navegador.
+
+### Alterando uma imagem
+
+```javascript
+headerAvatar.src = account.avatar;
+```
+
+`src` é o mesmo atributo que usamos no HTML:
+
+```html
+<img src="imagem.jpg">
+```
+
+JavaScript consegue alterá-lo diretamente.
+
+### Alterando o texto alternativo
+
+```javascript
+headerAvatar.alt = 'Avatar de ' + account.name;
+```
+
+O operador:
+
+```javascript
++
+```
+
+aqui concatena textos.
+
+Se:
+
+```javascript
+account.name === 'Fernando'
+```
+
+o resultado é:
+
+```text
+Avatar de Fernando
+```
+
+### Atualizando o Perfil
+
+```javascript
+profileName.textContent = account.name;
+profileAvatar.src = account.avatar;
+profileAvatar.alt = 'Foto de perfil de ' + account.name;
+profileStatus.textContent = account.status;
+```
+
+Isso garante que o cabeçalho e a página de Perfil representem a mesma conta.
+
+### Atualizando a tela Editar Perfil
+
+```javascript
+editDisplayName.value = account.name;
+editAvatarPreview.src = account.avatar;
+editAvatarPreview.alt = 'Prévia da foto de perfil de ' + account.name;
+```
+
+Aqui aparece uma diferença importante:
+
+```javascript
+textContent
+```
+
+é usado para o texto de elementos como `<span>`, `<p>` e `<h2>`.
+
+Já:
+
+```javascript
+value
+```
+
+é usado para o conteúdo de um campo `<input>`.
+
+### Voltando para Perfil
+
+```javascript
+profileTab.checked = true;
+```
+
+Marca o radio principal do Perfil.
+
+Assim cada novo login começa em Perfil, em vez de reaproveitar alguma aba que tenha ficado selecionada anteriormente.
+
+## 16.1.10 A função `login`
+
+A função principal é:
+
+```javascript
+function login() {
+  const username = normalizeUsername(usernameInput.value);
+  const account = accounts[username];
+
+  if (!account) {
+    loginError.classList.add('visible');
+    authState.checked = false;
+    return;
+  }
+
+  loginError.classList.remove('visible');
+  applyAccount(account);
+  authState.checked = true;
+}
+```
+
+Vamos por partes.
+
+### Lendo e normalizando o usuário
+
+```javascript
+const username = normalizeUsername(usernameInput.value);
+```
+
+Se foi digitado:
+
+```text
+  @FERNANDO
+```
+
+`usernameInput.value` contém esse texto.
+
+`normalizeUsername()` transforma em:
+
+```text
+fernando
+```
+
+E o resultado é guardado na variável:
+
+```javascript
+username
+```
+
+### Procurando a conta
+
+```javascript
+const account = accounts[username];
+```
+
+Esta sintaxe usa colchetes para acessar uma propriedade pelo valor de uma variável.
+
+Se:
+
+```javascript
+username === 'fernando'
+```
+
+então:
+
+```javascript
+accounts[username]
+```
+
+equivale a:
+
+```javascript
+accounts['fernando']
+```
+
+e encontra a conta de Fernando.
+
+Se:
+
+```javascript
+username === 'adm'
+```
+
+encontra a conta administrativa.
+
+Se o usuário digitou algo que não existe:
+
+```text
+joao
+```
+
+então:
+
+```javascript
+accounts['joao']
+```
+
+não encontra nada.
+
+O resultado será `undefined`.
+
+`undefined` significa, de forma simplificada:
+
+> não existe um valor definido aqui.
+
+## 16.1.11 O `if (!account)`
+
+```javascript
+if (!account) {
+```
+
+`if` significa:
+
+> se esta condição for verdadeira, execute o bloco.
+
+O símbolo:
+
+```javascript
+!
+```
+
+é uma negação.
+
+Então:
+
+```javascript
+!account
+```
+
+pode ser entendido aqui como:
+
+> se não existe uma conta válida.
+
+Quando isso acontece:
+
+```javascript
+loginError.classList.add('visible');
+```
+
+adiciona a classe:
+
+```text
+visible
+```
+
+à mensagem de erro.
+
+Depois:
+
+```javascript
+authState.checked = false;
+```
+
+garante que a aplicação continue fechada.
+
+E:
+
+```javascript
+return;
+```
+
+interrompe a função naquele ponto.
+
+Isso é importante.
+
+Sem `return`, o código continuaria executando as linhas abaixo e poderia tentar entrar mesmo após detectar uma conta inválida.
+
+Fluxo:
+
+```text
+usuário inválido
+     ↓
+mostra erro
+     ↓
+mantém app fechado
+     ↓
+return
+     ↓
+função termina
+```
+
+## 16.1.12 Quando a conta existe
+
+Se a conta foi encontrada, o `if` é ignorado e chegamos a:
+
+```javascript
+loginError.classList.remove('visible');
+```
+
+Isso remove a mensagem de erro, caso ela estivesse visível.
+
+Depois:
+
+```javascript
+applyAccount(account);
+```
+
+chama a função que configura:
+
+- papel Cliente/Admin;
+- nome;
+- handle;
+- avatar;
+- status;
+- dados da tela Editar Perfil;
+- aba inicial.
+
+Por último:
+
+```javascript
+authState.checked = true;
+```
+
+marca o estado de autenticação visual.
+
+O CSS percebe:
+
+```css
+#auth-state:checked
+```
+
+e troca a tela de login pela aplicação.
+
+## 16.1.13 `addEventListener`: como o JavaScript espera uma ação
+
+Esta linha:
+
+```javascript
+loginButton.addEventListener('click', login);
+```
+
+pode ser lida como:
+
+> fique observando o botão; quando ocorrer um `click`, execute `login`.
+
+`addEventListener` registra um **ouvinte de evento**.
+
+Evento é algo que acontece na página.
+
+Exemplos:
+
+```text
+click
+keydown
+mouseover
+submit
+change
+```
+
+No protótipo usamos principalmente `click` e `keydown`.
+
+## 16.1.14 Entrar pressionando Enter
+
+```javascript
+usernameInput.addEventListener('keydown', function (event) {
+  if (event.key === 'Enter') login();
+});
+```
+
+O evento:
+
+```text
+keydown
+```
+
+acontece quando uma tecla é pressionada.
+
+A função recebe:
+
+```javascript
+event
+```
+
+que contém informações sobre o que aconteceu.
+
+Então:
+
+```javascript
+event.key
+```
+
+indica qual tecla foi pressionada.
+
+A condição:
+
+```javascript
+event.key === 'Enter'
+```
+
+pergunta:
+
+> a tecla pressionada foi Enter?
+
+O operador:
+
+```javascript
+===
+```
+
+faz uma comparação estrita.
+
+Para quem está começando, podemos ler simplesmente como:
+
+> é exatamente igual a?
+
+Se for Enter:
+
+```javascript
+login();
+```
+
+executa a função de login.
+
+A mesma lógica existe no campo de senha:
+
+```javascript
+passwordInput.addEventListener('keydown', function (event) {
+  if (event.key === 'Enter') login();
+});
+```
+
+Assim o usuário pode clicar em Entrar ou pressionar Enter.
+
+## 16.1.15 O que é `function (event) { ... }` sem nome?
+
+Neste trecho:
+
+```javascript
+function (event) {
+  if (event.key === 'Enter') login();
+}
+```
+
+a função não possui nome.
+
+É uma **função anônima**.
+
+Ela foi criada porque só precisamos dela naquele evento específico.
+
+Podemos ler:
+
+> quando ocorrer o evento, execute este pequeno bloco de código.
+
+## 16.1.16 Abrindo Editar Perfil
+
+```javascript
+menuEditProfile.addEventListener('click', function () {
+  profileTab.checked = true;
+  profileEdit.checked = true;
+  const menu = this.closest('details');
+  if (menu) menu.removeAttribute('open');
+});
+```
+
+Quando o usuário clica em `Editar`:
+
+```javascript
+profileTab.checked = true;
+```
+
+garante que a aba principal seja Perfil.
+
+Depois:
+
+```javascript
+profileEdit.checked = true;
+```
+
+marca o radio da subseção Editar Perfil.
+
+O CSS correspondente mostra essa área.
+
+### O que é `this`?
+
+Dentro dessa função tradicional:
+
+```javascript
+function () { ... }
+```
+
+`this` representa o elemento que recebeu o evento.
+
+Neste caso:
+
+```text
+this → menuEditProfile
+```
+
+### O que é `closest()`?
+
+```javascript
+this.closest('details')
+```
+
+começa no elemento atual e procura o ancestral `<details>` mais próximo.
+
+O menu de usuário foi construído com:
+
+```html
+<details>
+  ...
+</details>
+```
+
+Então:
+
+```javascript
+const menu = this.closest('details');
+```
+
+guarda esse `<details>` na variável `menu`.
+
+### Por que `if (menu)`?
+
+```javascript
+if (menu)
+```
+
+significa:
+
+> se realmente encontramos esse elemento.
+
+Só então executamos:
+
+```javascript
+menu.removeAttribute('open');
+```
+
+O atributo `open` mantém um `<details>` aberto.
+
+Removê-lo fecha o menu.
+
+## 16.1.17 O evento de logout
+
+```javascript
+logoutAction.addEventListener('click', function () {
+  profileTab.checked = true;
+  loginError.classList.remove('visible');
+});
+```
+
+Esse evento não é o responsável principal por sair.
+
+A saída propriamente dita ainda acontece porque o `<label>` está associado a:
+
+```html
+for="auth-state"
+```
+
+e desmarca o checkbox.
+
+O JavaScript apenas faz limpeza de interface:
+
+```javascript
+profileTab.checked = true;
+```
+
+prepara Perfil para a próxima entrada.
+
+E:
+
+```javascript
+loginError.classList.remove('visible');
+```
+
+garante que uma mensagem de erro anterior não fique aberta.
+
+## 16.1.18 A função autoexecutável `(function () { ... })();`
+
+O JavaScript inteiro está envolvido por:
+
+```javascript
+(function () {
+  // código
+})();
+```
+
+Essa construção é conhecida como IIFE (*Immediately Invoked Function Expression*), ou função executada imediatamente.
+
+Podemos entender assim:
+
+```text
+cria uma função
+      ↓
+executa imediatamente
+      ↓
+todo o código de configuração roda uma vez
+```
+
+O `()` final é o que executa a função.
+
+Uma vantagem é evitar espalhar variáveis como:
+
+```javascript
+authState
+accounts
+loginButton
+```
+
+diretamente no escopo global da página.
+
+Para quem está começando, basta guardar a ideia:
+
+> esse bloco serve como uma caixa que organiza o JavaScript do protótipo e é executada assim que o navegador chega ao `<script>`.
+
+## 16.1.19 Fluxo completo de Fernando
+
+Se o usuário digita:
+
+```text
+Fernando
+```
+
+acontece:
+
+```text
+1. Clique em Entrar
+        ↓
+2. evento click chama login()
+        ↓
+3. usernameInput.value
+        ↓
+4. normalizeUsername("Fernando")
+        ↓
+5. "fernando"
+        ↓
+6. accounts["fernando"]
+        ↓
+7. conta encontrada
+        ↓
+8. applyAccount(conta)
+        ↓
+9. adminRoleState.checked = false
+        ↓
+10. cabeçalho/perfil recebem Fernando
+        ↓
+11. authState.checked = true
+        ↓
+12. CSS mostra o app
+        ↓
+13. CSS mantém Gerenciar escondido
+```
+
+## 16.1.20 Fluxo completo de `adm`
+
+```text
+1. Digita adm
+        ↓
+2. login()
+        ↓
+3. normalizeUsername("adm")
+        ↓
+4. accounts["adm"]
+        ↓
+5. conta encontrada
+        ↓
+6. applyAccount(conta)
+        ↓
+7. adminRoleState.checked = true
+        ↓
+8. cabeçalho muda para @adm
+        ↓
+9. foto/status do Admin são aplicados
+        ↓
+10. authState.checked = true
+        ↓
+11. CSS mostra o app
+        ↓
+12. CSS mostra Gerenciar
+```
+
+## 16.1.21 Fluxo de um usuário inválido
+
+Se for digitado:
+
+```text
+banana
+```
+
+acontece:
+
+```text
+accounts["banana"]
+        ↓
+undefined
+        ↓
+!account é verdadeiro
+        ↓
+mensagem de erro aparece
+        ↓
+authState permanece false
+        ↓
+return encerra a função
+        ↓
+usuário continua no login
+```
+
+## 16.1.22 E a senha?
+
+É importante não interpretar o código errado.
+
+Embora exista:
+
+```javascript
+const passwordInput = document.getElementById('login-password');
+```
+
+não existe:
+
+```javascript
+if (password === ...)
+```
+
+nem qualquer consulta a banco.
+
+O campo de senha é usado apenas para permitir:
+
+```text
+pressionar Enter
+      ↓
+executar login()
+```
+
+Logo:
+
+```text
+Fernando + qualquer senha → entra como Cliente
+adm + qualquer senha      → entra como Administrador
+```
+
+Isso é aceitável apenas porque esta etapa é um protótipo visual.
+
+## 16.1.23 Por que nunca fazer autenticação real assim?
+
+Em um sistema real, alguém pode abrir as ferramentas do navegador e enxergar o JavaScript.
+
+A pessoa poderia encontrar:
+
+```javascript
+accounts
+```
+
+ou até executar manualmente:
+
+```javascript
+adminRoleState.checked = true;
+```
+
+Isso prova que o estado atual é **apenas visual**.
+
+A arquitetura real deverá ser aproximadamente:
+
+```text
+Frontend
+   │
+   │ usuário + senha
+   ↓
+Backend
+   │
+   ├── procura conta
+   ├── verifica hash da senha
+   ├── verifica permissões
+   └── cria sessão/token
+            │
+            ↓
+Frontend recebe apenas o resultado necessário
+```
+
+E, principalmente, o backend deve validar novamente a permissão em cada operação administrativa.
+
+Esconder o botão `Gerenciar` no navegador **não é segurança**.
+
+Segurança real significa também impedir que um Cliente chame diretamente uma rota administrativa no servidor.
+
+## 16.1.24 Resumo dos conceitos JavaScript usados
+
+| Conceito | Exemplo no projeto | Significado simplificado |
+|---|---|---|
+| variável constante | `const usernameInput = ...` | guarda uma referência/valor |
+| DOM | `document` | representação da página no navegador |
+| buscar elemento | `getElementById()` | encontra HTML pelo `id` |
+| objeto | `accounts` | agrupa dados relacionados |
+| propriedade | `account.name` | acessa um dado do objeto |
+| função | `function login()` | bloco reutilizável de instruções |
+| parâmetro | `account` | valor recebido pela função |
+| retorno | `return ...` | devolve valor ou encerra função |
+| condição | `if (...)` | executa algo somente se a condição for verdadeira |
+| negação | `!account` | inverte/testa ausência do valor |
+| comparação | `===` | verifica igualdade estrita |
+| evento | `click`, `keydown` | algo que aconteceu na página |
+| listener | `addEventListener()` | espera um evento acontecer |
+| texto do elemento | `.textContent` | lê/altera texto de tags |
+| valor de input | `.value` | lê/altera conteúdo de campo |
+| checkbox/radio | `.checked` | lê/altera marcado/desmarcado |
+| classes CSS | `.classList.add/remove` | adiciona/remove classe |
+| atributo | `.src`, `.alt` | lê/altera atributo do elemento |
+| função anônima | `function (event) {}` | função usada diretamente em um evento |
+| IIFE | `(function(){...})();` | função executada imediatamente |
+
+## 16.1.25 A ideia mais importante para memorizar
+
+Não tentem decorar o JavaScript inteiro.
+
+Memorizem o fluxo:
+
+```text
+1. localizar elementos HTML
+2. guardar referências em const
+3. guardar os dados das contas
+4. ler o username
+5. normalizar o texto
+6. procurar a conta
+7. alterar os elementos visuais
+8. alterar os checkboxes de estado
+9. deixar o CSS reagir a esses estados
+```
+
+Se esse fluxo estiver claro, o código deixa de parecer um bloco misterioso e passa a ser apenas uma sequência de pequenas ações.
 
 ---
 
@@ -3730,27 +5426,45 @@ Como o objetivo atual é apresentação visual, uma sequência razoável é:
 
 ---
 
-# 91. O que pode continuar somente em HTML + CSS
+# 91. O que continua principalmente em HTML + CSS
 
-Durante esta fase, não há necessidade de adicionar JavaScript para:
+Mesmo com a introdução de JavaScript, a maior parte das interações visuais continua sem precisar dele:
 
 ```text
 abas
 menus visuais
 filtros baseados em estado simples
 cards
-modais
+modais com :target
 checkboxes de episódios
 animações
 layout responsivo
 indicadores visuais
+sidebars contextuais
 ```
 
-Esses recursos já são demonstrados pela arquitetura atual.
+Esses recursos continuam sendo demonstrados pela arquitetura HTML + CSS.
+
+A exceção mais importante é o login demonstrativo com dois perfis, porque precisamos ler o texto digitado e decidir se o usuário é Cliente ou Administrador.
 
 ---
 
-# 92. O que provavelmente exigirá JavaScript futuramente
+# 92. O JavaScript atual e o que ainda exigirá JavaScript futuramente
+
+O protótipo **já possui JavaScript**, mas em uma quantidade pequena e controlada.
+
+Hoje ele é usado principalmente para:
+
+```text
+ler o username digitado
+identificar Fernando ou adm
+configurar Cliente/Admin
+trocar avatar, nome, handle e status
+mostrar mensagem de login inválido
+permitir Enter no login
+abrir Editar Perfil a partir do menu
+limpar alguns estados ao sair
+```
 
 Quando a equipe sair do protótipo visual e começar a implementar o sistema real, JavaScript será útil ou necessário para:
 
@@ -3760,15 +5474,19 @@ processar resultados da API
 criar cards dinamicamente
 aplicar busca textual real
 combinar filtros avançados
-persistir interações
+persistir interações através do backend
 atualizar estatísticas
-manter estado complexo
-consumir backend
-realizar autenticação
-trabalhar com cache
+manter estados complexos
+consumir APIs
+enviar formulários
+lidar com respostas do backend
 ```
 
-Esse JavaScript deve entrar **na etapa em que a aplicação realmente precisar dele**, não simplesmente para substituir comportamentos que o CSS já consegue demonstrar no protótipo.
+A autenticação real não deve ser feita somente pelo JavaScript do navegador.
+
+O frontend poderá enviar as credenciais, mas quem deve verificar senha, papel e autorização é o backend.
+
+A ideia continua sendo usar JavaScript quando existe uma necessidade real, e não substituir por JavaScript tudo que HTML e CSS já resolvem de forma simples.
 
 ---
 
@@ -3807,8 +5525,23 @@ e os dados que posteriormente alimentarão essa estrutura.
 HTML
 +
 CSS
-↓
-UI demonstrativa
++
+JavaScript mínimo
+        ↓
+UI demonstrativa com estados visuais
+```
+
+A divisão atual pode ser entendida assim:
+
+```text
+HTML
+→ estrutura e controles
+
+CSS
+→ aparência, layout e grande parte dos estados visuais
+
+JavaScript
+→ login demonstrativo, troca de identidade e pequenos controles
 ```
 
 ### Futuro sistema
@@ -3816,25 +5549,28 @@ UI demonstrativa
 ```text
 TMDb / Backend / Banco
         ↓
-      dados
+       dados
         ↓
- lógica da aplicação
+regras e autenticação reais
         ↓
-      HTML
+JavaScript do frontend
+        ↓
+       HTML
         ↓
        CSS
         ↓
         UI
 ```
 
-A interface atual pode ser vista como uma base visual para a futura aplicação.
+A interface atual continua servindo como base visual para a futura aplicação.
+
+O JavaScript demonstrativo do login não deve ser confundido com a arquitetura final de autenticação.
 
 ---
 
-
 # 94.1. Onde implementar funcionalidades futuras
 
-Esta seção é uma orientação de arquitetura, não uma exigência para a entrega atual. O protótipo deve continuar somente com HTML + CSS enquanto essa for a etapa do projeto.
+Esta seção é uma orientação de arquitetura, não uma exigência para a entrega atual. O protótipo continua majoritariamente em HTML + CSS, com JavaScript mínimo para os comportamentos que realmente precisam dele.
 
 Quando a equipe começar a implementar o comportamento real, uma organização possível seria: `js/` para comportamento do front-end e módulos separados para API, estado e renderização. A estrutura abaixo é uma sugestão para evitar colocar toda a lógica futura em um único arquivo.
 
@@ -3894,6 +5630,9 @@ Antes de salvar uma alteração, confira:
 [ ] Se criei um card, data-status/data-fav/data-format estão corretos?
 [ ] A alteração continua funcionando em telas menores?
 [ ] Aproveitei classes existentes antes de criar novas?
+[ ] Se o JavaScript usa getElementById(), o id realmente existe no HTML?
+[ ] Se alterei o login, testei Fernando, adm e um usuário inválido?
+[ ] Se alterei permissões visuais, testei Cliente e Administrador?
 ```
 
 ---
@@ -3903,25 +5642,29 @@ Antes de salvar uma alteração, confira:
 | Componente | Classe/ID principal | Função |
 |---|---|---|
 | Estado geral de login | `#auth-state` | alterna visualmente login/app |
+| Estado administrativo | `#admin-role-state` | controla visualmente acesso à área Gerenciar |
+| Campo de usuário | `#login-username` | fornece o username para o JavaScript |
+| Campo de senha | `#login-password` | campo visual e captura de Enter |
+| Botão Entrar | `#login-submit` | dispara `login()` |
+| Mensagem de erro | `#login-error` | informa conta demonstrativa inválida |
+| JavaScript principal | `<script>` no final do `<body>` | controla login demonstrativo e ajustes simples |
 | Grupo de abas | `name="main-tab"` | controla aba principal |
 | Grupo de filtro catálogo | `name="cat-filter"` | controla filtros pessoais |
-| Grupo audiovisual | `name="av-filter"` | controla filtro por formato |
 | Aplicação | `#app-view` | contêiner principal |
 | Cabeçalho | `.top-header` | navegação superior |
 | Sidebar | `.sidebar-drawer` | menu lateral |
 | Perfil | `#view-perfil` | tela de perfil |
 | Catálogo | `#view-catalogo` | listas pessoais |
-| Audiovisual | `#view-audiovisual` | acervo geral |
+| Explorar | `#view-explorar` | descoberta, recomendações e busca |
 | Estatísticas | `#view-estatisticas` | dashboard geral |
+| Gerenciar | `#view-gerenciar` | área exclusiva do Admin no protótipo |
 | Card | `.media-card` | obra audiovisual |
 | Status do card | `data-status` | estado da obra |
 | Favorito | `data-fav` | favorito sim/não |
-| Formato | `data-format` | filme/série |
+| Formato | `data-format` | tipo de mídia |
 | Episódio | `.ep-checkbox-native` | visto/pendente |
 | Modal | `.css-modal` | janela sobreposta |
-| KPI | `.stat-kpi-card` | indicador resumido |
-| Gráfico | `.chart-fill` | barra preenchida |
-| Responsividade | `@media (max-width: 900px)` | layout em telas menores |
+| Responsividade | `@media` | adapta o layout |
 
 ---
 
@@ -3935,23 +5678,28 @@ Antes de salvar uma alteração, confira:
 | Fundo | `--pt-bg` |
 | Nome do aplicativo | `<title>`, `.brand-title` |
 | Logo | `.brand-icon`, `.brand-title` |
-| Login | `#login-view` |
+| Tela de login | `#login-view` |
 | Campo de usuário | `#login-username` |
 | Campo de senha | `#login-password` |
+| Lógica do login | `function login()` |
+| Contas demonstrativas | `const accounts` |
+| Cliente/Admin | `adminRoleState` |
+| Normalização de username | `normalizeUsername` |
+| Aplicação da conta | `applyAccount` |
+| JavaScript completo | `<script>` próximo ao final do arquivo |
 | Abas | `name="main-tab"` |
 | Perfil | `#view-perfil` |
 | Catálogo | `#view-catalogo` |
-| Audiovisual | `#view-audiovisual` |
+| Explorar | `#view-explorar` |
 | Estatísticas | `#view-estatisticas` |
+| Gerenciar | `#view-gerenciar` |
 | Menu lateral | `.sidebar-drawer` |
 | Filtros do catálogo | `name="cat-filter"` |
-| Filtros audiovisuais | `name="av-filter"` |
 | Obras | `.media-card` |
 | Status | `data-status` |
 | Favoritos | `data-fav` |
 | Formato | `data-format` |
 | Episódios | `.ep-checkbox-native` |
-| Gráficos | `.chart-*` |
 | Modal | `.css-modal` / `#modal-*` |
 | Responsividade | `@media` |
 
@@ -3959,66 +5707,90 @@ Antes de salvar uma alteração, confira:
 
 # 98. Observações importantes sobre o estado atual do protótipo
 
-## 98.1 A aba `Audiovisual` precisa ser discutida pela equipe
+## 98.1 O protótipo agora contém JavaScript
 
-Nos requisitos, a aba principal prevista é `Explorar`.
+A documentação antiga dizia que o arquivo não possuía JavaScript próprio.
 
-No HTML atual, ela se chama `Audiovisual`.
+Isso não é mais verdade.
 
-Este documento preserva o código existente e registra a diferença para que a equipe decida depois.
+Existe um bloco JavaScript pequeno, localizado no final do `<body>`, usado principalmente para:
 
-## 98.2 O status `Reassistido` ainda não está visualmente representado
+- diferenciar `Fernando` e `adm`;
+- configurar Cliente/Admin;
+- atualizar dados visuais do usuário;
+- controlar erro de login;
+- aceitar Enter;
+- abrir a edição do perfil a partir do menu.
 
-Ele aparece no RF03, mas não existe no conjunto atual de filtros/cards.
+## 98.2 O login ainda é apenas demonstrativo
 
-## 98.3 O submenu de Perfil ainda está incompleto em relação ao requisito
+Mesmo usando JavaScript, não existe autenticação real.
 
-Ainda faltam visualmente:
+A senha não é validada e as contas estão escritas no próprio código.
+
+## 98.3 Explorar substituiu a antiga estrutura chamada Audiovisual
+
+O protótipo evoluiu e a navegação principal agora utiliza `Explorar`.
+
+Algumas explicações históricas deste guia podem citar a antiga área Audiovisual ao explicar padrões genéricos de cards e filtros. Para localizar o código atual de descoberta, procure:
 
 ```text
-Favoritos
-Amigos
+view-explorar
+explore-section
+sidebar-explorar
 ```
 
-## 98.4 O submenu de Catálogo ainda não possui "Minhas Listas" como opção própria
+## 98.4 O Painel Administrativo já existe
 
-Os filtros de status estão presentes, mas o conceito de listas personalizadas ainda precisa de uma representação mais completa.
+A área administrativa passou a ser representada no protótipo.
 
-## 98.5 O painel administrativo ainda não foi prototipado
+Ela só deve aparecer visualmente quando:
 
-Essa é uma das grandes áreas futuras da UI.
+```text
+admin-role-state = checked
+```
 
-## 98.6 Busca avançada ainda é demonstrativa
+## 98.5 Perfil e Estatísticas cresceram
 
-O campo de busca e os `select` existem, mas o comportamento completo ainda não está implementado.
+O protótipo atual contém subseções adicionais de Perfil, Estatísticas para Nerds, Amigos, Conquistas, Editar Perfil e áreas analíticas mais amplas.
+
+Portanto, números de linha antigos deste documento podem deixar de corresponder exatamente ao arquivo atual.
+
+A recomendação continua a mesma: procure componentes por `id`, `class`, `name` e textos identificadores, e não apenas por números de linha.
 
 ---
 
-# 99. Por que manter HTML + CSS neste estágio
+# 99. Por que manter a maior parte em HTML + CSS neste estágio
 
-O objetivo desta fase é mostrar a solução visual.
+O objetivo desta fase continua sendo mostrar a solução visual.
 
-A arquitetura atual permite demonstrar muitos dos comportamentos necessários sem depender de JavaScript.
+A introdução de um pequeno JavaScript não muda essa estratégia.
 
-Isso traz algumas vantagens para o trabalho atual:
+A maior parte da arquitetura continua usando HTML + CSS porque isso traz:
 
 ```text
-menos dependências
-maior facilidade para estudar HTML/CSS
-arquivo simples de abrir
-interações visuais suficientes para um protótipo
+menos complexidade
+maior facilidade para estudar a estrutura
+interações visuais suficientes para o protótipo
+reutilização dos estados :checked e :target
 base visual próxima da aplicação futura
 ```
 
-Quando o sistema começar a depender de dados externos e processamento, a equipe poderá introduzir JavaScript de forma direcionada.
+JavaScript foi utilizado apenas quando trouxe uma vantagem concreta, principalmente no login demonstrativo.
+
+Isso também serve como um bom exemplo para a equipe:
+
+> não é necessário escolher entre "tudo em CSS" e "tudo em JavaScript".
+
+Cada tecnologia pode cuidar da responsabilidade para a qual é mais adequada.
 
 ---
 
 # 100. Resumo final da arquitetura
 
-O PlotTwist atual pode ser entendido como uma coleção de componentes HTML controlados por CSS.
+O PlotTwist atual pode ser entendido como uma interface predominantemente declarativa, com HTML + CSS, complementada por JavaScript mínimo.
 
-A lógica visual principal segue este padrão:
+A lógica visual principal ainda segue:
 
 ```text
 INPUT
@@ -4030,6 +5802,20 @@ seletores CSS
 componentes visuais
 ```
 
+No login, existe uma etapa anterior:
+
+```text
+campo de usuário
+      ↓
+JavaScript lê o valor
+      ↓
+identifica Fernando/adm
+      ↓
+altera checked e dados visuais
+      ↓
+CSS reage aos estados
+```
+
 Os principais mecanismos são:
 
 ```text
@@ -4037,10 +5823,10 @@ radio
 → abas e filtros
 
 checkbox
-→ login visual e episódios
+→ estados visuais, incluindo login e papel de Admin
 
 label
-→ controle dos inputs sem JavaScript
+→ vários controles associados aos inputs
 
 :checked
 → estado visual
@@ -4049,19 +5835,27 @@ label
 → ligação entre os inputs e o conteúdo posterior
 
 :target
-→ abertura dos modais
+→ abertura de diversos modais
 
 data-*
-→ informação utilizada pelos filtros
+→ informação utilizada por filtros e cards
 
 CSS Grid / Flexbox
 → layout
 
 @media
 → responsividade
+
+JavaScript
+→ leitura do username, seleção da conta,
+  atualização do perfil e pequenos controles
 ```
 
-A melhor forma de expandir o arquivo é preservar esses padrões em vez de criar uma solução completamente diferente para cada nova funcionalidade.
+A ideia para futuras extensões é preservar essa separação de responsabilidades.
+
+Não coloque JavaScript em um componente apenas porque ele existe.
+
+Use JavaScript quando for necessário ler dados, executar lógica ou reagir a eventos que HTML/CSS sozinhos não representam adequadamente.
 
 ---
 
@@ -4103,6 +5897,12 @@ Exemplos:
 
 "Criar um filtro"
 → seções 21, 23 e 40
+
+"Entender o login"
+→ seções 12, 13, 16 e 16.1
+
+"Entender o JavaScript"
+→ seção 16.1
 
 "Criar uma nova sidebar"
 → seções 18, 19, 20 e 82
