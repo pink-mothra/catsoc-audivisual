@@ -4,7 +4,7 @@
 >
 > **Objetivo deste documento:** explicar o código de forma didática, permitindo que alguém que ainda está aprendendo HTML, CSS e JavaScript consiga localizar cada parte, entender como ela funciona, alterar o conteúdo, criar novos componentes e ampliar a interface sem precisar compreender a aplicação final inteira.
 >
-> **Escopo desta versão:** o protótipo continua sendo predominantemente **HTML + CSS**, mas passou a utilizar um pequeno bloco de **JavaScript próprio** para a simulação do login, diferenciação entre Cliente e Administrador e alguns ajustes simples de interface. Esse JavaScript **não implementa autenticação real**: não consulta banco de dados, não valida senha, não cria sessão e não protege rotas. A implementação real de API, banco de dados, autenticação, persistência, busca dinâmica e estatísticas calculadas continua reservada para etapas posteriores.
+> **Escopo desta versão:** o protótipo continua sendo predominantemente **HTML + CSS**, mas utiliza um bloco de **JavaScript próprio** em dois pontos importantes: (1) login demonstrativo/diferenciação entre Cliente e Administrador e (2) navegação responsiva em tablet e celular. Esse JavaScript **não implementa autenticação real**: não consulta banco de dados, não valida senha, não cria sessão e não protege rotas. A implementação real de API, banco de dados, autenticação, persistência, busca dinâmica e estatísticas calculadas continua reservada para etapas posteriores.
 
 ---
 
@@ -16,7 +16,7 @@ O projeto usa principalmente HTML e CSS e, em pontos específicos, um pequeno bl
 
 - tela de login demonstrativa;
 - navegação entre abas;
-- sidebar dinâmica;
+- sidebar dinâmica no desktop e menu contextual em tablet/celular;
 - filtros do catálogo;
 - filtro por tipo audiovisual;
 - marcação de episódios como vistos ou pendentes;
@@ -25,9 +25,9 @@ O projeto usa principalmente HTML e CSS e, em pontos específicos, um pequeno bl
 - indicadores e gráficos;
 - layout responsivo.
 
-A maior parte desses comportamentos é obtida com recursos do próprio HTML e CSS, principalmente `radio`, `checkbox`, `label`, `:checked`, `:target`, seletores de irmãos e atributos `data-*`. O JavaScript foi introduzido somente onde o CSS não consegue resolver sozinho de forma adequada, como ler o texto digitado no campo de usuário e decidir se a conta demonstrativa é Cliente ou Administrador.
+A maior parte desses comportamentos é obtida com recursos do próprio HTML e CSS, principalmente `radio`, `checkbox`, `label`, `:checked`, `:target`, seletores de irmãos e atributos `data-*`. O JavaScript foi introduzido onde existe necessidade de comportamento dinâmico que o CSS sozinho não resolve bem: ler o usuário digitado no login, distinguir Cliente de Administrador e controlar a abertura/fechamento do menu contextual de navegação em tablet e celular.
 
-O arquivo contém JavaScript próprio, mas ele é pequeno e demonstrativo. Ele serve principalmente para controlar o login visual das contas `Fernando` e `adm`, trocar nome/foto/status exibidos e liberar a aba administrativa quando necessário. O arquivo ainda não deve ser interpretado como o sistema final: os dados exibidos são de demonstração e não existe autenticação segura no navegador.
+O arquivo contém JavaScript próprio, ainda de caráter demonstrativo. Ele controla o login visual das contas `Fernando` e `adm`, troca nome/foto/status, libera recursos de Administrador e também participa da navegação responsiva: em tablet/celular ele abre e fecha o menu contextual que reutiliza as opções da sidebar. O arquivo ainda não deve ser interpretado como o sistema final: os dados exibidos são de demonstração e não existe autenticação segura no navegador.
 
 ---
 
@@ -88,9 +88,9 @@ O arquivo contém JavaScript próprio, mas ele é pequeno e demonstrativo. Ele s
 - [52. Fechamento dos modais](#52-fechamento-dos-modais)
 - [53. Modal de Estatísticas para Nerds](#53-modal-de-estatísticas-para-nerds)
 - [54. Animações](#54-animações)
-- [55. Responsividade](#55-responsividade)
-- [56. Como a responsividade do perfil funciona](#56-como-a-responsividade-do-perfil-funciona)
-- [57. Como a responsividade dos cards funciona](#57-como-a-responsividade-dos-cards-funciona)
+- [55. Responsividade: visão geral](#55-responsividade-visão-geral)
+- [56. Responsividade em tablet e celular: menu contextual](#56-responsividade-em-tablet-e-celular-menu-contextual)
+- [57. Responsividade dos conteúdos, grids e modais](#57-responsividade-dos-conteúdos-grids-e-modais)
 - [58. O que está fora do escopo desta entrega](#58-o-que-está-fora-do-escopo-desta-entrega)
 - [59–70. O que ainda falta representar visualmente](#59-o-que-ainda-falta-representar-visualmente-no-protótipo)
 - [71. Organização recomendada para futuras extensões](#71-organização-recomendada-para-futuras-extensões)
@@ -130,7 +130,7 @@ O arquivo contém JavaScript próprio, mas ele é pequeno e demonstrativo. Ele s
 
 # 2. Mapa rápido do arquivo
 
-O `index.html` atual cresceu bastante em relação à primeira versão e possui milhares de linhas. Ele continua organizado principalmente entre `<head>`/CSS, `<body>`/HTML e um pequeno `<script>` próximo ao final do documento:
+O `index.html` atual cresceu bastante em relação à primeira versão. A versão documentada aqui possui aproximadamente **8488 linhas** e está organizada em três grandes camadas:
 
 ```text
 index.html
@@ -143,58 +143,71 @@ index.html
 │       ├── estilos gerais
 │       ├── login
 │       ├── cabeçalho
-│       ├── sidebar
-│       ├── abas
-│       ├── perfil
-│       ├── catálogo
-│       ├── rastreador de episódios
-│       ├── audiovisual
-│       ├── estatísticas
+│       ├── sidebar / menu contextual
+│       ├── Perfil
+│       ├── Catálogo
+│       │   └── Minhas Listas
+│       ├── Explorar
+│       ├── Estatísticas
+│       ├── Gerenciar / Administração
 │       ├── modais
 │       └── responsividade
 │
-└── <body>
-    ├── controles invisíveis de estado
-    ├── tela de login
-    ├── aplicação principal
-    │   ├── cabeçalho
-    │   ├── sidebar
-    │   └── conteúdo principal
-    │       ├── Perfil
-    │       ├── Catálogo
-    │       ├── Audiovisual
-    │       └── Estatísticas
-    ├── modais
+├── <body>
+│   ├── controles invisíveis de estado
+│   ├── tela de login
+│   ├── aplicação principal
+│   │   ├── cabeçalho e menu horizontal
+│   │   ├── menu da foto do usuário
+│   │   ├── sidebar (desktop)
+│   │   └── conteúdo principal
+│   │       ├── Perfil
+│   │       ├── Catálogo
+│   │       ├── Explorar
+│   │       ├── Estatísticas
+│   │       └── Gerenciar
+│   └── modais
+│
 └── <script>
     ├── referências ao DOM
     ├── contas demonstrativas
     ├── funções de login
-    └── eventos
+    ├── diferenciação Cliente/Admin
+    ├── navegação contextual responsiva
+    └── eventos de clique, teclado e resize
 ```
 
-### Localização aproximada no código atual
+## 2.1 Como localizar as partes na versão atual
 
-| Parte | Localização no `index.html` |
-|---|---:|
-| Metadados e `<title>` | linhas 1–8 |
-| Variáveis e estilos gerais | linhas 9–42 |
-| Estado de login | linhas 43–63 |
-| Tela de login | linhas 65–196 e 1207–1241 |
-| Estrutura da aplicação | linhas 198–324 e 1243–1363 |
-| Sidebar | linhas 330–498 e 1272–1363 |
-| Controle de abas | linhas 475–520 e 1191–1194 |
-| Perfil | linhas 522–724 e 1366–1455 |
-| Cards e catálogo | linhas 725–911 e 1457–1591 |
-| Rastreamento de episódios | linhas 911–986 e 1593–1661 |
-| Filtros de audiovisual | linhas 987–1028 e 1663–1833 |
-| Estatísticas | linhas 1029–1093 e 1834–1926 |
-| Modais | linhas 1094–1169 e 1928–2070 |
-| Responsividade | linhas 1170–1185 |
+Como o arquivo já possui milhares de linhas e continua evoluindo, **não é recomendado depender de números de linha**. Eles ficam desatualizados toda vez que alguém insere um bloco novo.
 
-> **Importante:** essas linhas correspondem à versão documentada neste momento. Se o HTML crescer ou for reorganizado, os números podem mudar. Por isso, os principais identificadores (`id`, `class` e `name`) também são informados ao longo do documento. Eles são a forma mais segura de localizar um componente depois de modificações.
+Use `Ctrl + F` e procure pelos identificadores:
+
+| Parte | Procure por |
+|---|---|
+| Variáveis globais | `:root` |
+| Login | `login-view` ou `function login()` |
+| Papel Cliente/Admin | `admin-role-state` |
+| Menu horizontal | `top-nav` |
+| Menu da foto | `menu-perfil` |
+| Sidebar do desktop | `sidebar-drawer` |
+| Menu contextual touch | `touch-context-open` |
+| Detecção de tablet/touch | `isContextNavigationMode()` |
+| Perfil | `view-perfil` |
+| Catálogo | `view-catalogo` |
+| Minhas Listas | `custom-lists-grid` |
+| Explorar | `view-explorar` |
+| Estatísticas | `view-estatisticas` |
+| Gerenciar | `view-gerenciar` |
+| Auditoria | `moderation-auditoria` |
+| Responsividade principal | `RESPONSIVIDADE FINAL` |
+| Breakpoint tablet/touch | `@media (max-width: 1200px)` |
+| Breakpoint celular | `@media (max-width: 720px)` |
+| JavaScript responsivo | `Navegação contextual para tablet e celular` |
+
+> **Regra prática:** procure primeiro por `id`, `class`, nome de função ou comentário estrutural. É mais confiável do que procurar por uma linha específica.
 
 ---
-
 # 3. Como localizar qualquer coisa no código
 
 Antes de aprender a editar, é importante saber procurar.
@@ -224,7 +237,10 @@ No editor de código, use `Ctrl + F` e pesquise por:
 | Episódios | `ep-checkbox-native` |
 | Gráficos | `chart-fill` |
 | Modais | `css-modal` ou `modal-work-` |
-| Responsividade | `@media` |
+| Responsividade | `RESPONSIVIDADE FINAL`, `@media` |
+| Menu contextual touch | `touch-context-open` |
+| Detecção do modo responsivo | `isContextNavigationMode()` |
+| Gerenciar no menu do Admin touch | `menu-admin-manage` |
 
 Essa tabela é a principal referência para quem ainda está aprendendo. Em vez de procurar uma linha específica, procure primeiro pelo nome do componente.
 
@@ -2594,6 +2610,14 @@ Segurança real significa também impedir que um Cliente chame diretamente uma r
 | atributo | `.src`, `.alt` | lê/altera atributo do elemento |
 | função anônima | `function (event) {}` | função usada diretamente em um evento |
 | IIFE | `(function(){...})();` | função executada imediatamente |
+| media query via JS | `window.matchMedia()` | testa características do dispositivo |
+| largura da janela | `window.innerWidth` | lê a largura útil atual |
+| cancelar ação padrão | `event.preventDefault()` | impede o comportamento automático de um elemento |
+| parar propagação | `event.stopPropagation()` | impede o evento de continuar subindo |
+| testar classe | `classList.contains()` | verifica se um estado CSS está ativo |
+| medir elemento | `getBoundingClientRect()` | obtém dimensões atuais de um elemento |
+| variável CSS via JS | `style.setProperty()` | altera uma custom property do CSS |
+
 
 ## 16.1.25 A ideia mais importante para memorizar
 
@@ -2655,6 +2679,49 @@ Isso cria o efeito de sidebar recolhida/expandida.
 ```
 
 O título fica invisível enquanto a sidebar está recolhida e aparece quando ela é expandida.
+
+
+## 17.2 A mesma estrutura muda de papel em tablet e celular
+
+Na versão atual, `.sidebar-drawer` **não significa mais necessariamente uma barra lateral visível**.
+
+No desktop, ela continua sendo realmente uma sidebar lateral.
+
+Em tablet e celular, o mesmo HTML é reaproveitado como um **menu contextual suspenso**, aberto a partir das opções do menu horizontal.
+
+Isso é importante porque evita duplicar todos os itens de navegação em dois lugares diferentes.
+
+A arquitetura pode ser entendida assim:
+
+```text
+mesmo HTML da .sidebar-drawer
+        │
+        ├── desktop → barra lateral
+        │
+        └── tablet/celular → menu contextual suspenso
+```
+
+Portanto, se alguém adicionar uma nova opção dentro de um `submenu-context`, essa opção poderá aparecer tanto na sidebar do desktop quanto no menu contextual touch, desde que as regras de estado da seção também sejam atualizadas.
+
+A transformação é feita principalmente dentro do bloco:
+
+```css
+@media (max-width: 1200px), (hover: none) and (pointer: coarse) {
+  ...
+}
+```
+
+e o estado de abertura é representado pela classe:
+
+```text
+touch-context-open
+```
+
+no elemento:
+
+```html
+<div id="app-view" class="app-wrapper">
+```
 
 ---
 
@@ -4207,85 +4274,1391 @@ Ela é usada em:
 
 ---
 
-# 55. Responsividade
+# 55. Responsividade: visão geral
 
-No fim do CSS existe:
+A responsividade atual é mais sofisticada do que nas primeiras versões do protótipo.
+
+Ela não consiste apenas em reduzir colunas. O sistema muda também **a forma de navegação** conforme o tipo de tela.
+
+A ideia geral é:
+
+```text
+DESKTOP AMPLO / COM MOUSE
+        ↓
+menu horizontal
++
+sidebar lateral contextual
+
+TABLET OU DISPOSITIVO TOUCH
+        ↓
+menu horizontal
++
+menu contextual suspenso
+(sem sidebar lateral)
+
+CELULAR
+        ↓
+menu horizontal rolável
++
+menu contextual suspenso
++
+conteúdo em uma coluna
+```
+
+## 55.1 O `viewport` continua sendo essencial
+
+No `<head>` existe:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+Sem essa linha, navegadores móveis podem trabalhar com uma largura virtual maior do que a tela física.
+
+Isso faria os breakpoints se comportarem de maneira inesperada.
+
+É importante entender:
+
+```text
+viewport
+≠
+responsividade pronta
+```
+
+O `viewport` apenas cria as condições corretas.
+
+A responsividade real é construída com CSS e, no caso do menu contextual, também com JavaScript.
+
+---
+
+## 55.2 O breakpoint principal não olha apenas a largura
+
+O bloco principal da versão atual usa:
 
 ```css
-@media (max-width: 900px) {
-  .profile-grid-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .profile-cards-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .filter-grid-row {
-    grid-template-columns: 1fr;
-  }
-
-  .main-content {
-    padding-left: 4.5rem;
-    padding-right: 1rem;
-  }
+@media (max-width: 1200px), (hover: none) and (pointer: coarse) {
+  ...
 }
 ```
 
-`@media` permite aplicar CSS condicionalmente conforme as características da janela.
+Essa regra tem **duas condições separadas por vírgula**.
 
-Neste caso:
+Em uma media query, a vírgula funciona aproximadamente como um `OU`.
+
+Assim:
+
+```text
+largura <= 1200px
+OU
+dispositivo sem hover e com ponteiro coarse
+        ↓
+ativar modo de navegação para tablet/touch
+```
+
+### `max-width: 1200px`
+
+Significa que o bloco é ativado quando a área disponível do navegador possui no máximo 1200 pixels CSS de largura.
+
+Isso pode incluir:
+
+- tablets;
+- celulares;
+- janelas estreitas em computadores;
+- alguns notebooks com janela reduzida.
+
+### `(hover: none)`
+
+Indica que o mecanismo principal de interação não possui um comportamento real de `hover`.
+
+Isso é comum em telas touch.
+
+### `(pointer: coarse)`
+
+`coarse` significa que o dispositivo apontador possui baixa precisão quando comparado a um mouse.
+
+O exemplo clássico é o dedo em uma tela touch.
+
+Portanto, o código não tenta adivinhar o aparelho pelo nome. Ele observa características da interação.
+
+---
+
+## 55.3 Por que não usar somente largura?
+
+Um tablet grande pode possuir uma resolução relativamente alta e ainda assim ser operado por toque.
+
+Se o projeto verificasse apenas:
 
 ```css
-(max-width: 900px)
+max-width
+```
+
+alguns dispositivos touch poderiam acabar recebendo uma interface pensada para mouse e `hover`.
+
+Por isso existe a segunda condição:
+
+```css
+(hover: none) and (pointer: coarse)
+```
+
+Esse detalhe é importante para entender a arquitetura atual.
+
+---
+
+## 55.4 Desktop: sidebar tradicional
+
+Fora do modo touch/compacto, a navegação mantém a ideia original:
+
+```text
+menu horizontal
+       +
+sidebar lateral
+```
+
+A sidebar pode ficar compacta e aumentar quando o usuário passa o mouse.
+
+Esse comportamento faz sentido em desktop porque o mouse possui `hover`.
+
+A regra visual original continua baseada em:
+
+```css
+.sidebar-drawer {
+  ...
+}
+
+.sidebar-drawer:hover {
+  ...
+}
+```
+
+O menu lateral mostra apenas o submenu correspondente à área selecionada.
+
+Por exemplo:
+
+```text
+Perfil       → opções de Perfil
+Catálogo     → opções de Catálogo
+Explorar     → opções de Explorar
+Estatísticas → opções de Estatísticas
+Gerenciar    → opções administrativas
+```
+
+---
+
+## 55.5 `min-width: 0`: uma regra pequena que evita vários bugs
+
+Antes dos breakpoints, o código aplica:
+
+```css
+.main-content,
+.tab-section,
+.profile-grid-layout > *,
+.community-grid-2 > *,
+.community-grid-3 > *,
+.admin-content-grid > *,
+.admin-metrics-grid > *,
+.edit-profile-grid > *,
+.professional-profile > * {
+  min-width: 0;
+}
+```
+
+Esse detalhe é especialmente importante em elementos que são filhos de `grid` ou `flex`.
+
+Por padrão, alguns filhos podem tentar manter a largura mínima necessária para seu conteúdo.
+
+Isso pode provocar:
+
+```text
+card muito largo
+        ↓
+grid não consegue encolher
+        ↓
+conteúdo vaza horizontalmente
+```
+
+Com:
+
+```css
+min-width: 0;
+```
+
+o navegador recebe permissão para encolher esses elementos dentro da coluna disponível.
+
+---
+
+## 55.6 Imagens e outros elementos de mídia
+
+O código também utiliza:
+
+```css
+img,
+video,
+svg,
+canvas {
+  max-width: 100%;
+}
+```
+
+Isso impede que uma imagem ou outro elemento gráfico ultrapasse a largura máxima de seu contêiner.
+
+Não significa que todas as imagens terão `width: 100%`.
+
+Significa apenas:
+
+> se a mídia for maior do que o espaço disponível, ela pode encolher até caber.
+
+---
+
+# 56. Responsividade em tablet e celular: menu contextual
+
+Essa é a mudança mais importante da responsividade atual.
+
+Em tablet/celular, a sidebar lateral é **abolida visualmente**.
+
+O usuário continua usando o menu horizontal principal:
+
+```text
+Perfil | Catálogo | Explorar | Estatísticas
+```
+
+Ao tocar em uma dessas áreas, aparece um menu suspenso contendo as opções que, no desktop, ficariam na sidebar.
+
+Exemplo:
+
+```text
+tocar em Catálogo
+       ↓
+selecionar a aba Catálogo
+       ↓
+abrir menu contextual
+       ↓
+Todas as obras
+Assistindo
+Assistidos
+Pretendo assistir
+Abandonados
+Meus favoritos
+Minhas Listas
+```
+
+---
+
+## 56.1 A sidebar não é duplicada
+
+O projeto não cria um segundo conjunto completo de links para mobile.
+
+Ele reaproveita:
+
+```html
+<aside class="sidebar-drawer">
+```
+
+e muda sua apresentação usando CSS.
+
+Dentro do breakpoint touch:
+
+```css
+.sidebar-drawer,
+.sidebar-drawer:hover {
+  display: none;
+  position: fixed;
+  top: var(--touch-header-height, 68px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  ...
+}
+```
+
+O ponto principal é:
+
+```css
+position: fixed;
+left: 0;
+right: 0;
+width: 100%;
+```
+
+A antiga sidebar passa a se comportar como um painel horizontal suspenso abaixo do cabeçalho.
+
+Inicialmente:
+
+```css
+display: none;
+```
+
+Portanto, ela fica escondida.
+
+---
+
+## 56.2 Como o menu é aberto
+
+Quando o JavaScript adiciona:
+
+```text
+touch-context-open
+```
+
+ao `#app-view`, esta regra passa a valer:
+
+```css
+#app-view.touch-context-open .sidebar-drawer {
+  display: block;
+  animation: touchMenuOpen 0.18s ease-out both;
+}
+```
+
+Então temos:
+
+```text
+#app-view
+sem classe touch-context-open
+        ↓
+menu escondido
+
+#app-view.touch-context-open
+        ↓
+menu visível
+```
+
+A classe funciona como um **estado da interface**.
+
+É a mesma ideia geral usada em outros lugares do projeto com `radio` e `checkbox`, mas aqui o estado é mantido por uma classe adicionada/removida com JavaScript.
+
+---
+
+## 56.3 O fundo escuro atrás do menu
+
+Quando o menu está aberto:
+
+```css
+#app-view.touch-context-open .app-body::before {
+  content: "";
+  position: fixed;
+  ...
+  background: rgba(0, 0, 0, 0.48);
+}
+```
+
+Esse pseudo-elemento cria uma camada escura sobre o restante da aplicação.
+
+Visualmente:
+
+```text
+cabeçalho
+──────────────
+menu contextual
+──────────────
+fundo escurecido
+conteúdo da página
+```
+
+Isso ajuda o usuário a perceber que o menu está temporariamente sobre o conteúdo.
+
+---
+
+## 56.4 A altura do cabeçalho não é fixa
+
+Em celular, o cabeçalho pode ocupar mais de uma linha.
+
+Por isso seria frágil escrever algo como:
+
+```css
+top: 60px;
+```
+
+e assumir que o cabeçalho sempre terá 60 pixels.
+
+O JavaScript mede a altura real:
+
+```javascript
+const headerHeight = topHeader.getBoundingClientRect().height;
+```
+
+Depois grava o valor em uma variável CSS:
+
+```javascript
+appView.style.setProperty(
+  '--touch-header-height',
+  headerHeight + 'px'
+);
+```
+
+Finalmente, o CSS usa:
+
+```css
+top: var(--touch-header-height, 68px);
+```
+
+### Fluxo
+
+```text
+JavaScript mede o header
+        ↓
+obtém, por exemplo, 92px
+        ↓
+cria --touch-header-height: 92px
+        ↓
+CSS posiciona o menu em top: 92px
+```
+
+Isso evita que o menu fique por cima do cabeçalho.
+
+---
+
+## 56.5 Como o JavaScript decide usar esse modo
+
+Existe:
+
+```javascript
+function isContextNavigationMode() {
+  return window.innerWidth <= 1200 ||
+         window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+}
+```
+
+Vamos separar.
+
+### `window.innerWidth`
+
+```javascript
+window.innerWidth
+```
+
+representa a largura interna atual da janela do navegador, em pixels CSS.
+
+Então:
+
+```javascript
+window.innerWidth <= 1200
+```
+
+produz:
+
+```text
+true  → janela com até 1200px
+false → janela maior que 1200px
+```
+
+### `window.matchMedia(...)`
+
+```javascript
+window.matchMedia(
+  '(hover: none) and (pointer: coarse)'
+).matches
+```
+
+pergunta ao navegador:
+
+> as características do dispositivo correspondem a essa media query?
+
+`.matches` devolve `true` ou `false`.
+
+### Operador `||`
+
+```javascript
+condicaoA || condicaoB
+```
+
+significa `OU`.
+
+Portanto:
+
+```javascript
+return window.innerWidth <= 1200 ||
+       window.matchMedia(...).matches;
 ```
 
 significa:
 
-> quando a largura do viewport for 900px ou menor.
-
-Isso pode acontecer em celulares, tablets, janelas de navegador estreitas e outros cenários. Não significa exclusivamente "celular em modo retrato".
+> use o menu contextual se a tela estiver compacta **ou** se o dispositivo principal for touch.
 
 ---
 
-# 56. Como a responsividade do perfil funciona
+## 56.6 Como cada botão do menu horizontal recebe o clique
 
-No desktop:
+O código encontra todos os botões:
 
-```css
-grid-template-columns: 340px 1fr;
+```javascript
+const topNavButtons =
+  document.querySelectorAll('.top-nav .nav-tab-btn');
 ```
 
-No máximo de 900px:
+`querySelectorAll()` devolve uma coleção de elementos que correspondem ao seletor CSS informado.
+
+Depois:
+
+```javascript
+topNavButtons.forEach(function (button) {
+  button.addEventListener('click', function (event) {
+    ...
+  });
+});
+```
+
+Isso significa:
+
+```text
+para cada botão
+       ↓
+adicione um listener
+       ↓
+espere um click
+```
+
+---
+
+## 56.7 Por que existe `preventDefault()`?
+
+No HTML, as abas principais são `label` associados a `radio`.
+
+Exemplo:
+
+```html
+<label for="tab-catalogo-radio" class="nav-tab-btn">
+  Catálogo
+</label>
+```
+
+Normalmente clicar nesse `label` já marcaria automaticamente o `radio`.
+
+No modo contextual, porém, o JavaScript precisa controlar a sequência de ações.
+
+Por isso usa:
+
+```javascript
+event.preventDefault();
+```
+
+Isso significa:
+
+> impeça o comportamento padrão que este clique teria.
+
+Em seguida o próprio JavaScript marca o radio:
+
+```javascript
+control.checked = true;
+```
+
+Assim o fluxo fica previsível:
+
+```text
+clique
+ ↓
+JavaScript assume o controle
+ ↓
+marca a aba correta
+ ↓
+abre/fecha o menu contextual
+```
+
+---
+
+## 56.8 E `stopPropagation()`?
+
+Também existe:
+
+```javascript
+event.stopPropagation();
+```
+
+Eventos no navegador normalmente podem subir pela árvore do documento.
+
+Isso é chamado de **propagação** ou **bubbling**.
+
+Sem essa linha, o mesmo clique que abre o menu poderia chegar ao listener global usado para detectar cliques fora do menu.
+
+O resultado poderia ser:
+
+```text
+abre menu
+ ↓
+mesmo clique chega no document
+ ↓
+document interpreta como clique externo
+ ↓
+fecha menu
+```
+
+`stopPropagation()` ajuda a impedir esse conflito.
+
+---
+
+## 56.9 Abrir o menu
+
+A função:
+
+```javascript
+function openTouchContextMenu(button) {
+  if (!appView) return;
+
+  updateTouchMenuOffset();
+
+  if (touchContextTitle) {
+    touchContextTitle.textContent =
+      'Opções de ' + button.textContent.trim();
+  }
+
+  appView.classList.add('touch-context-open');
+  updateTouchMenuAria();
+}
+```
+
+faz quatro coisas.
+
+### 1. Confere se `appView` existe
+
+```javascript
+if (!appView) return;
+```
+
+Se o elemento não existir, a função termina.
+
+### 2. Atualiza a posição
+
+```javascript
+updateTouchMenuOffset();
+```
+
+Mede o cabeçalho e atualiza `--touch-header-height`.
+
+### 3. Atualiza o título
+
+Se o usuário tocou em:
+
+```text
+Catálogo
+```
+
+o título pode ficar:
+
+```text
+Opções de Catálogo
+```
+
+### 4. Adiciona a classe
+
+```javascript
+appView.classList.add('touch-context-open');
+```
+
+Essa é a ação que faz o CSS mostrar o painel.
+
+---
+
+## 56.10 Fechar o menu
+
+A função inversa é:
+
+```javascript
+function closeTouchContextMenu() {
+  if (!appView) return;
+
+  appView.classList.remove('touch-context-open');
+  updateTouchMenuAria();
+}
+```
+
+A linha:
+
+```javascript
+classList.remove(...)
+```
+
+remove o estado visual.
+
+Assim:
+
+```text
+add    → abre
+remove → fecha
+```
+
+---
+
+## 56.11 Tocar novamente na mesma aba
+
+O código guarda dois estados:
+
+```javascript
+const wasAlreadySelected = control.checked;
+const menuWasOpen =
+  appView.classList.contains('touch-context-open');
+```
+
+`classList.contains()` pergunta:
+
+> esta classe existe no elemento?
+
+Se a aba já estava selecionada **e** o menu estava aberto:
+
+```javascript
+if (wasAlreadySelected && menuWasOpen) {
+  closeTouchContextMenu();
+  return;
+}
+```
+
+Ou seja, tocar novamente funciona como um toggle:
+
+```text
+Catálogo + menu fechado
+        ↓ toque
+Catálogo + menu aberto
+        ↓ toque novamente
+Catálogo + menu fechado
+```
+
+---
+
+## 56.12 Escolher uma opção fecha o menu
+
+Todos os itens contextuais recebem:
+
+```javascript
+contextualMenuItems.forEach(function (item) {
+  item.addEventListener('click', function () {
+    if (isContextNavigationMode()) {
+      closeTouchContextMenu();
+    }
+  });
+});
+```
+
+Isso significa que, depois de escolher:
+
+```text
+Assistindo
+Minhas Listas
+Amigos
+Conquistas
+...
+```
+
+o painel é fechado automaticamente.
+
+---
+
+## 56.13 Tocar fora também fecha
+
+Existe um listener no documento:
+
+```javascript
+document.addEventListener('click', function (event) {
+  ...
+});
+```
+
+Ele verifica se o clique aconteceu:
+
+```text
+dentro do menu horizontal?
+dentro do menu contextual?
+```
+
+Se a resposta for `não` para ambos:
+
+```javascript
+closeTouchContextMenu();
+```
+
+Esse comportamento é comum em dropdowns e menus suspensos.
+
+---
+
+## 56.14 O botão `×`
+
+O cabeçalho reutilizado da sidebar possui:
+
+```html
+<button
+  type="button"
+  id="touch-context-close"
+  class="touch-context-close"
+  aria-label="Fechar menu de opções">
+  ×
+</button>
+```
+
+No desktop ele fica escondido.
+
+No modo touch:
+
+```css
+.touch-context-close {
+  display: inline-flex;
+}
+```
+
+e seu evento chama:
+
+```javascript
+closeTouchContextMenu();
+```
+
+---
+
+## 56.15 `aria-expanded` e `aria-haspopup`
+
+O JavaScript também atualiza:
+
+```javascript
+button.setAttribute('aria-haspopup', 'true');
+button.setAttribute(
+  'aria-expanded',
+  expanded ? 'true' : 'false'
+);
+```
+
+Esses atributos não existem para mudar a aparência.
+
+Eles ajudam tecnologias assistivas a entender que aquele controle abre um conteúdo adicional e se esse conteúdo está aberto ou fechado.
+
+Isso é uma melhoria de semântica/acessibilidade.
+
+---
+
+## 56.16 O evento `resize`
+
+Existe:
+
+```javascript
+window.addEventListener('resize', function () {
+  updateTouchMenuOffset();
+
+  if (!isContextNavigationMode()) {
+    closeTouchContextMenu();
+  }
+});
+```
+
+Quando a janela muda de tamanho:
+
+1. a posição do menu é recalculada;
+2. se a interface deixou de estar no modo contextual, o menu é fechado.
+
+Isso evita um estado estranho como:
+
+```text
+menu mobile aberto
+      ↓
+usuário aumenta a janela
+      ↓
+desktop aparece
+      ↓
+menu mobile continua marcado como aberto
+```
+
+---
+
+## 56.17 Gerenciar é especial no Admin
+
+Em tablet/celular, a área `Gerenciar` não fica no menu horizontal.
+
+O CSS usa:
+
+```css
+#admin-role-state:checked
+~ #app-view
+.top-header
+#label-tab-gerenciar {
+  display: none;
+}
+```
+
+Portanto, quando a conta é Administrador e a interface está no breakpoint touch, a opção horizontal `Gerenciar` desaparece.
+
+Ao mesmo tempo:
+
+```css
+#admin-role-state:checked
+~ #app-view
+.menu-perfil
+.menu-admin-manage {
+  display: list-item;
+}
+```
+
+faz `Gerenciar` aparecer no menu da foto do usuário.
+
+Então o Admin vê:
+
+```text
+Ver perfil
+Editar
+Gerenciar
+Sair
+```
+
+Já o Cliente continua vendo:
+
+```text
+Ver perfil
+Editar
+Sair
+```
+
+### Por que isso foi feito?
+
+A área administrativa é maior e possui mais opções.
+
+Mantê-la no menu horizontal de telas menores fazia a navegação ultrapassar o espaço disponível.
+
+Mover `Gerenciar` para o menu da foto resolve isso sem alterar o desktop.
+
+---
+
+## 56.18 O menu da foto usa `<details>`
+
+A estrutura é:
+
+```html
+<details class="menu-perfil">
+  <summary>
+    ...
+  </summary>
+
+  <ul>
+    <li><a href="#">Ver perfil</a></li>
+    <li><label id="menu-edit-profile">Editar</label></li>
+    <li class="menu-admin-manage">
+      <label for="tab-gerenciar-radio" id="menu-manage">
+        Gerenciar
+      </label>
+    </li>
+    <li>
+      <label for="auth-state" id="logout-action">
+        Sair
+      </label>
+    </li>
+  </ul>
+</details>
+```
+
+`<details>` possui comportamento nativo de abrir/fechar.
+
+`<summary>` é a parte clicável.
+
+No caso atual, a foto do usuário fica dentro do `summary`.
+
+---
+
+# 57. Responsividade dos conteúdos, grids e modais
+
+Além da navegação, o conteúdo também se reorganiza.
+
+O objetivo não é apenas “diminuir tudo”.
+
+O objetivo é preservar:
+
+- leitura;
+- hierarquia;
+- áreas de toque;
+- cards;
+- formulários;
+- gráficos;
+- tabelas;
+- modais.
+
+---
+
+## 57.1 Tablet/compacto: várias grades passam para duas colunas
+
+No modo de até 1200px/touch, várias áreas usam:
+
+```css
+grid-template-columns:
+  repeat(2, minmax(0, 1fr));
+```
+
+Exemplos incluem:
+
+```text
+cards do Perfil
+KPIs da comunidade
+métricas administrativas
+Minhas Listas
+cards do Catálogo
+obras dentro de listas
+Em alta
+Recomendações
+filmografia
+conquistas
+filtros
+denúncias
+```
+
+A estrutura:
+
+```css
+repeat(2, minmax(0, 1fr))
+```
+
+significa:
+
+```text
+crie 2 colunas
+cada uma pode encolher até 0
+e crescer igualmente até 1fr
+```
+
+---
+
+## 57.2 Áreas complexas viram uma coluna antes do celular
+
+Algumas áreas são mais difíceis de comprimir.
+
+Por isso passam diretamente para:
 
 ```css
 grid-template-columns: 1fr;
 ```
 
-Então o layout deixa de ser lado a lado e passa a ser empilhado.
+Exemplos:
+
+```text
+profile-grid-layout
+professional-profile
+edit-profile-grid
+community-grid-2
+community-grid-3
+nerd-section-grid
+admin-content-grid
+```
+
+Isso reduz o risco de conteúdo espremido.
 
 ---
 
-# 57. Como a responsividade dos cards funciona
+## 57.3 Tabelas administrativas viram blocos
 
-A grade de cards usa:
+Cabeçalhos como:
 
 ```css
-.catalog-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.5rem;
+.account-list-header,
+.audit-list-header {
+  display: none;
 }
 ```
 
-Esse recurso permite que o navegador crie automaticamente a quantidade de colunas que cabe na largura disponível.
+são escondidos em telas compactas.
 
-Em uma tela maior, cabem mais cards por linha.
+As linhas passam a:
 
-Em uma tela menor, eles quebram para novas linhas.
+```css
+.account-row,
+.audit-row {
+  grid-template-columns: 1fr;
+}
+```
+
+Em vez de tentar manter uma tabela larga:
+
+```text
+Conta | Última atividade | IP | Ações
+```
+
+o conteúdo passa a se empilhar verticalmente dentro de cada registro.
+
+Esse padrão funciona melhor em telas estreitas.
 
 ---
 
+## 57.4 Filtros da auditoria
+
+No modo intermediário:
+
+```css
+.audit-filter-grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+}
+```
+
+No celular, a grade passa para uma coluna.
+
+Assim os campos de:
+
+```text
+data inicial
+data final
+usuário
+tipo de ação
+```
+
+não precisam ficar espremidos.
+
+---
+
+## 57.5 Breakpoint específico do celular
+
+Além do modo touch existe:
+
+```css
+@media (max-width: 720px) {
+  ...
+}
+```
+
+Esse breakpoint trata telas realmente estreitas.
+
+A diferença é importante:
+
+```text
+modo touch/compacto <= 1200px
+        ↓
+muda a navegação e vários layouts
+
+celular <= 720px
+        ↓
+faz uma segunda compactação
+```
+
+---
+
+## 57.6 Cabeçalho no celular
+
+No celular:
+
+```css
+.top-header {
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+}
+```
+
+`flex-wrap: wrap` permite que os elementos pulem para outra linha quando não houver espaço.
+
+O menu principal recebe:
+
+```css
+.top-nav {
+  order: 3;
+  width: 100%;
+}
+```
+
+Então ele ocupa uma linha própria.
+
+Ele também pode rolar horizontalmente quando necessário.
+
+---
+
+## 57.7 Grades no celular
+
+Muitas grades recebem:
+
+```css
+grid-template-columns: 1fr;
+```
+
+Isso significa:
+
+```text
+desktop/tablet
+┌─────────┐ ┌─────────┐
+│ card    │ │ card    │
+└─────────┘ └─────────┘
+
+celular
+┌───────────────────┐
+│ card              │
+└───────────────────┘
+┌───────────────────┐
+│ card              │
+└───────────────────┘
+```
+
+O conteúdo passa a aproveitar a largura disponível sem ficar ilegível.
+
+---
+
+## 57.8 Botões podem ocupar toda a largura
+
+Alguns botões recebem:
+
+```css
+width: 100%;
+```
+
+em telas pequenas.
+
+Isso cria alvos de toque maiores.
+
+Exemplos:
+
+```text
+Criar nova lista
+Compartilhar lista
+Voltar para Minhas Listas
+ações de autenticação
+```
+
+Esse tipo de adaptação é importante porque um botão confortável para mouse pode ser pequeno demais para o dedo.
+
+---
+
+## 57.9 Modais no celular
+
+O código adapta `.css-modal` e `.modal-box`.
+
+A caixa principal passa a usar praticamente toda a largura:
+
+```css
+.modal-box {
+  width: 100%;
+  max-width: none;
+}
+```
+
+Também existe limite vertical:
+
+```css
+max-height: calc(100dvh - 2.3rem);
+```
+
+### Por que `dvh`?
+
+`dvh` significa **dynamic viewport height**.
+
+Em navegadores móveis, barras do navegador podem aparecer e desaparecer, alterando a área realmente disponível.
+
+`dvh` tenta acompanhar essa altura dinâmica melhor do que um valor rígido.
+
+---
+
+## 57.10 Rolagem horizontal somente onde faz sentido
+
+Alguns componentes muito densos, como:
+
+```text
+heatmaps
+tabelas administrativas
+menu horizontal superior
+```
+
+podem preservar rolagem horizontal.
+
+Isso é diferente de deixar a página inteira vazar para o lado.
+
+A regra geral é:
+
+```text
+página principal
+→ deve caber na tela
+
+componente naturalmente largo
+→ pode possuir sua própria rolagem
+```
+
+---
+
+## 57.11 Celulares muito estreitos
+
+Existe ainda:
+
+```css
+@media (max-width: 420px) {
+  ...
+}
+```
+
+Esse bloco faz pequenos refinamentos finais, como:
+
+- reduzir padding lateral;
+- reduzir padding das abas;
+- permitir quebra de títulos muito longos.
+
+Não é uma nova arquitetura de navegação.
+
+É apenas um ajuste fino sobre o comportamento mobile já existente.
+
+---
+
+## 57.12 Resumo dos breakpoints atuais
+
+| Situação | Comportamento principal |
+|---|---|
+| Tela ampla com mouse | sidebar lateral + menu horizontal |
+| Até 1200px | menu contextual em vez da sidebar |
+| Dispositivo touch (`hover: none` + `pointer: coarse`) | menu contextual mesmo que a tela seja grande |
+| Até 720px | cabeçalho quebra linhas e grids passam majoritariamente para uma coluna |
+| Até 420px | ajustes finos de espaçamento e quebra de texto |
+
+> **Importante:** a responsividade real não deve ser interpretada somente por “desktop/tablet/celular”. O código também verifica a capacidade de `hover` e a precisão do ponteiro.
+
+---
+
+## 57.13 Como testar a responsividade
+
+No navegador, abra as ferramentas de desenvolvedor.
+
+Normalmente:
+
+```text
+F12
+```
+
+ou:
+
+```text
+Ctrl + Shift + I
+```
+
+Depois ative o modo de dispositivo responsivo.
+
+Uma sequência simples de teste é:
+
+```text
+1440px → desktop amplo
+900px  → tablet
+390px  → celular
+```
+
+Em cada tamanho, confira:
+
+### Desktop
+
+- sidebar aparece;
+- hover expande a sidebar;
+- Gerenciar aparece no menu horizontal para Admin.
+
+### Tablet
+
+- sidebar lateral não ocupa espaço;
+- tocar em Perfil/Catálogo/Explorar/Estatísticas abre o menu contextual;
+- escolher um item fecha o menu;
+- tocar fora fecha o menu;
+- grids principais permanecem legíveis.
+
+### Celular
+
+- menu horizontal continua acessível;
+- menu contextual ocupa a largura disponível;
+- cards ficam em uma coluna quando necessário;
+- formulários não vazam;
+- modais cabem na tela;
+- não existe rolagem horizontal indesejada na página inteira.
+
+### Admin em tablet/celular
+
+- `Gerenciar` não aparece no menu horizontal;
+- tocar na foto abre:
+  - Ver perfil;
+  - Editar;
+  - Gerenciar;
+  - Sair.
+
+### Cliente em tablet/celular
+
+- tocar na foto abre:
+  - Ver perfil;
+  - Editar;
+  - Sair;
+- `Gerenciar` não aparece.
+
+---
 # 58. O que está fora do escopo desta entrega
 
 As seguintes partes aparecem nos requisitos e fazem parte do sistema planejado, mas não precisam estar funcionando nesta etapa de HTML + CSS:
@@ -5328,7 +6701,7 @@ A tabela abaixo não significa que os requisitos estejam implementados. Ela most
 
 | Requisito | Relação com o HTML/CSS atual |
 |---|---|
-| RNF01 Usabilidade e Responsividade | Há layout responsivo até 900px |
+| RNF01 Usabilidade e Responsividade | Há estratégia responsiva para desktop, tablet e celular, incluindo navegação contextual em dispositivos touch |
 | RNF02 Busca ágil | Campo visual existe, lógica ainda não |
 | RNF03 Segurança e integridade | Fora do escopo visual |
 | RNF04 Autenticação e acesso | Estado visual de login, sem autenticação real |
@@ -5428,43 +6801,89 @@ Como o objetivo atual é apresentação visual, uma sequência razoável é:
 
 # 91. O que continua principalmente em HTML + CSS
 
-Mesmo com a introdução de JavaScript, a maior parte das interações visuais continua sem precisar dele:
+Mesmo com a introdução de JavaScript, a maior parte dos componentes visuais continua baseada em HTML + CSS:
 
 ```text
-abas
-menus visuais
-filtros baseados em estado simples
+abas e estados com radio/checkbox
+filtros simples
 cards
 modais com :target
 checkboxes de episódios
 animações
-layout responsivo
+grids responsivos
 indicadores visuais
-sidebars contextuais
+estrutura dos submenus
 ```
 
-Esses recursos continuam sendo demonstrados pela arquitetura HTML + CSS.
+Entretanto, dois comportamentos atuais dependem de JavaScript:
 
-A exceção mais importante é o login demonstrativo com dois perfis, porque precisamos ler o texto digitado e decidir se o usuário é Cliente ou Administrador.
+```text
+1. login demonstrativo e diferenciação Cliente/Admin
+2. abertura/fechamento do menu contextual em tablet/celular
+```
+
+O CSS continua responsável pela aparência responsiva. O JavaScript apenas coordena o estado do menu contextual, mede a altura do cabeçalho e reage aos eventos de clique e `resize`.
 
 ---
 
 # 92. O JavaScript atual e o que ainda exigirá JavaScript futuramente
 
-O protótipo **já possui JavaScript**, mas em uma quantidade pequena e controlada.
+O protótipo **já possui JavaScript próprio** e ele possui hoje dois grupos principais de responsabilidade.
 
-Hoje ele é usado principalmente para:
+## 92.1 Login demonstrativo
+
+O JavaScript:
 
 ```text
-ler o username digitado
-identificar Fernando ou adm
-configurar Cliente/Admin
-trocar avatar, nome, handle e status
-mostrar mensagem de login inválido
-permitir Enter no login
-abrir Editar Perfil a partir do menu
-limpar alguns estados ao sair
+lê o username digitado
+identifica Fernando ou adm
+configura Cliente/Admin
+troca avatar, nome, handle e status
+mostra mensagem de login inválido
+permite Enter no login
+abre Editar Perfil a partir do menu
+limpa alguns estados ao sair
 ```
+
+## 92.2 Navegação responsiva
+
+Em tablet/celular, o JavaScript:
+
+```text
+detecta largura e características touch
+intercepta o clique nas abas principais
+marca explicitamente o radio correspondente
+abre o menu contextual
+fecha ao tocar novamente
+fecha ao escolher uma opção
+fecha ao tocar fora
+fecha pelo botão ×
+mede a altura real do cabeçalho
+atualiza a variável CSS --touch-header-height
+atualiza aria-expanded
+reage ao resize da janela
+```
+
+As principais APIs/conceitos utilizados nessa parte são:
+
+| Recurso | Uso |
+|---|---|
+| `window.innerWidth` | lê a largura atual |
+| `window.matchMedia()` | verifica características da mídia/dispositivo |
+| `querySelectorAll()` | encontra vários botões/itens |
+| `forEach()` | percorre a coleção |
+| `addEventListener()` | reage a eventos |
+| `preventDefault()` | impede o comportamento padrão do label |
+| `stopPropagation()` | impede que o mesmo clique continue subindo |
+| `classList.add()` | abre o menu por estado CSS |
+| `classList.remove()` | fecha o menu |
+| `classList.contains()` | consulta se o menu está aberto |
+| `getBoundingClientRect()` | mede o cabeçalho |
+| `style.setProperty()` | grava uma variável CSS dinamicamente |
+| `setAttribute()` | atualiza atributos ARIA |
+| evento `resize` | recalcula o layout após mudança de tamanho |
+
+## 92.3 O que ainda exigirá JavaScript/backend no sistema real
 
 Quando a equipe sair do protótipo visual e começar a implementar o sistema real, JavaScript será útil ou necessário para:
 
@@ -5489,7 +6908,6 @@ O frontend poderá enviar as credenciais, mas quem deve verificar senha, papel e
 A ideia continua sendo usar JavaScript quando existe uma necessidade real, e não substituir por JavaScript tudo que HTML e CSS já resolvem de forma simples.
 
 ---
-
 # 93. Atualizações futuras com a API do TMDb
 
 Quando o catálogo passar a ser populado pela API do TMDb, os dados que hoje estão escritos manualmente nos cards poderão passar a vir de dados externos.
@@ -5647,7 +7065,7 @@ Antes de salvar uma alteração, confira:
 | Campo de senha | `#login-password` | campo visual e captura de Enter |
 | Botão Entrar | `#login-submit` | dispara `login()` |
 | Mensagem de erro | `#login-error` | informa conta demonstrativa inválida |
-| JavaScript principal | `<script>` no final do `<body>` | controla login demonstrativo e ajustes simples |
+| JavaScript principal | `<script>` no final do `<body>` | controla login demonstrativo, Cliente/Admin e navegação contextual responsiva |
 | Grupo de abas | `name="main-tab"` | controla aba principal |
 | Grupo de filtro catálogo | `name="cat-filter"` | controla filtros pessoais |
 | Aplicação | `#app-view` | contêiner principal |
@@ -5776,7 +7194,7 @@ reutilização dos estados :checked e :target
 base visual próxima da aplicação futura
 ```
 
-JavaScript foi utilizado apenas quando trouxe uma vantagem concreta, principalmente no login demonstrativo.
+JavaScript foi utilizado apenas quando trouxe uma vantagem concreta, principalmente no login demonstrativo e na navegação responsiva de tablet/celular.
 
 Isso também serve como um bom exemplo para a equipe:
 
