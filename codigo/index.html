@@ -427,6 +427,14 @@
       animation: abrirMenu .2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    /*
+     * No desktop, Gerenciar permanece no menu horizontal.
+     * O item equivalente no menu da foto só é usado em tablet/celular.
+     */
+    .menu-admin-manage {
+      display: none;
+    }
+
     @keyframes abrirMenu {
       from { opacity: 0; transform: translateY(-8px) scale(0.95); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -4350,6 +4358,618 @@
       }
     }
 
+
+    /* =========================================================
+       RESPONSIVIDADE FINAL
+       Desktop >= 1025px: sidebar tradicional
+       Tablet/Celular <= 1200px ou dispositivo touch: menu contextual acionado pelo topo
+       ========================================================= */
+
+    .main-content,
+    .tab-section,
+    .profile-grid-layout > *,
+    .community-grid-2 > *,
+    .community-grid-3 > *,
+    .admin-content-grid > *,
+    .admin-metrics-grid > *,
+    .edit-profile-grid > *,
+    .professional-profile > * {
+      min-width: 0;
+    }
+
+    img,
+    video,
+    svg,
+    canvas {
+      max-width: 100%;
+    }
+
+    .touch-context-title,
+    .touch-context-close {
+      display: none;
+    }
+
+    /* ---------- TABLET E CELULAR: SEM SIDEBAR ---------- */
+    @media (max-width: 1200px), (hover: none) and (pointer: coarse) {
+      .app-body {
+        display: block;
+      }
+
+      /* Em tablet/celular, Gerenciar sai do menu horizontal. */
+      #admin-role-state:checked ~ #app-view .top-header #label-tab-gerenciar {
+        display: none;
+      }
+
+      /* E aparece dentro do menu da foto somente para Administradores. */
+      #admin-role-state:checked ~ #app-view .menu-perfil .menu-admin-manage {
+        display: list-item;
+      }
+
+      .top-header {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        gap: 0.7rem;
+      }
+
+      .brand-title,
+      .user-handle {
+        display: none;
+      }
+
+      .top-nav {
+        min-width: 0;
+        gap: 0.22rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .nav-tab-btn {
+        flex: 0 0 auto;
+        padding: 0.46rem 0.72rem;
+        font-size: 0.72rem;
+      }
+
+      .nav-tab-btn::after {
+        content: "▾";
+        margin-left: 0.35rem;
+        color: var(--pt-text-muted);
+        font-size: 0.62rem;
+      }
+
+      #tab-perfil-radio:checked ~ #app-view.touch-context-open .top-header #label-tab-perfil::after,
+      #tab-catalogo-radio:checked ~ #app-view.touch-context-open .top-header #label-tab-catalogo::after,
+      #tab-explorar-radio:checked ~ #app-view.touch-context-open .top-header #label-tab-explorar::after,
+      #tab-estatisticas-radio:checked ~ #app-view.touch-context-open .top-header #label-tab-estatisticas::after,
+      #tab-gerenciar-radio:checked ~ #app-view.touch-context-open .top-header #label-tab-gerenciar::after {
+        content: "▴";
+        color: var(--pt-cyan);
+      }
+
+      /*
+       * O mesmo HTML que forma a sidebar no desktop é reaproveitado
+       * como menu contextual suspenso em telas touch.
+       */
+      .sidebar-drawer,
+      .sidebar-drawer:hover {
+        display: none;
+        position: fixed;
+        top: var(--touch-header-height, 68px);
+        left: 0;
+        right: 0;
+        bottom: auto;
+        width: 100%;
+        height: auto;
+        max-height: calc(100dvh - var(--touch-header-height, 68px) - 1rem);
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: rgba(20, 20, 24, 0.985);
+        border: none;
+        border-bottom: 1px solid var(--pt-border-active);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+        transition: none;
+        z-index: 48;
+      }
+
+      #app-view.touch-context-open .sidebar-drawer {
+        display: block;
+        animation: touchMenuOpen 0.18s ease-out both;
+      }
+
+      #app-view.touch-context-open .app-body::before {
+        content: "";
+        position: fixed;
+        top: var(--touch-header-height, 68px);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.48);
+        z-index: 47;
+      }
+
+      @keyframes touchMenuOpen {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .sidebar-header {
+        height: auto;
+        min-height: 48px;
+        padding: 0.65rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-bottom: 1px solid var(--pt-border);
+      }
+
+      .sidebar-dot,
+      .sidebar-title {
+        display: none;
+      }
+
+      .touch-context-title {
+        display: block;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+      }
+
+      .touch-context-close {
+        display: inline-flex;
+        width: 34px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 1px solid var(--pt-border-active);
+        border-radius: 8px;
+        background: var(--pt-surface);
+        color: var(--pt-text);
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .sidebar-nav-container {
+        width: 100%;
+        padding: 0.75rem 1rem 1rem;
+        overflow: visible;
+      }
+
+      .submenu-context {
+        width: 100%;
+        gap: 0.5rem;
+        flex-flow: row wrap;
+        align-items: stretch;
+      }
+
+      .sidebar-section-header {
+        display: block !important;
+        flex: 0 0 100%;
+        width: 100%;
+        margin: 0 0 0.1rem;
+        padding: 0.1rem 0 0.35rem;
+        color: var(--pt-text-muted);
+        font-size: 0.63rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .sidebar-item,
+      .sidebar-drawer:hover .sidebar-item {
+        flex: 1 1 190px;
+        width: auto;
+        min-width: 0;
+        min-height: 46px;
+        padding: 0.65rem 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .sidebar-item:hover {
+        background: var(--pt-surface-hover);
+      }
+
+      .sidebar-icon {
+        flex: 0 0 auto;
+        width: 24px;
+        font-size: 0.95rem;
+        text-align: center;
+      }
+
+      .sidebar-label,
+      .sidebar-drawer:hover .sidebar-label {
+        opacity: 1;
+        flex: 1;
+        width: auto;
+        white-space: normal;
+        line-height: 1.25;
+        font-size: 0.72rem;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .main-content {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 1.75rem 1.25rem 4rem;
+      }
+
+      .profile-grid-layout,
+      .professional-profile,
+      .edit-profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-sidebar-card,
+      .professional-card {
+        max-width: 560px;
+      }
+
+      .profile-cards-grid,
+      .community-kpi-grid,
+      .admin-metrics-grid,
+      .admin-api-summary,
+      .custom-lists-grid,
+      .settings-form-grid,
+      .catalog-cards-grid,
+      .custom-list-works-grid,
+      .explore-ranked-grid,
+      .explore-recommendations-grid,
+      .filmography-grid,
+      .achievements-grid,
+      .explore-filter-grid,
+      .report-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .community-grid-2,
+      .community-grid-3,
+      .nerd-section-grid,
+      .admin-content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .community-panel-wide,
+      .nerd-panel-wide,
+      .admin-panel-wide {
+        grid-column: auto;
+      }
+
+      .account-list-header,
+      .audit-list-header {
+        display: none;
+      }
+
+      .account-row,
+      .audit-row {
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+      }
+
+      .audit-time {
+        text-align: left;
+      }
+
+      .admin-account-actions {
+        justify-content: flex-start;
+      }
+
+      .audit-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .audit-filter-btn {
+        width: 100%;
+      }
+
+      .modal-box {
+        max-width: min(720px, calc(100vw - 2rem));
+      }
+    }
+
+    /* ---------- CELULAR ---------- */
+    @media (max-width: 720px) {
+      body {
+        overflow-x: hidden;
+      }
+
+      .top-header {
+        height: auto;
+        min-height: 0;
+        padding: 0.55rem 0.65rem 0.65rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .brand-container {
+        gap: 0.4rem;
+      }
+
+      .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 0.6rem;
+        font-size: 0.86rem;
+      }
+
+      .user-actions {
+        margin-left: auto;
+      }
+
+      .user-badge {
+        padding: 0.15rem;
+        background: transparent;
+        border-color: transparent;
+      }
+
+      .user-avatar {
+        width: 32px;
+        height: 32px;
+      }
+
+      .top-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        padding: 0.25rem;
+        scroll-snap-type: x proximity;
+      }
+
+      .nav-tab-btn {
+        scroll-snap-align: start;
+        padding: 0.46rem 0.66rem;
+        font-size: 0.69rem;
+      }
+
+      .sidebar-nav-container {
+        padding: 0.65rem;
+      }
+
+      .sidebar-item,
+      .sidebar-drawer:hover .sidebar-item {
+        flex: 0 0 100%;
+        width: 100%;
+        min-height: 44px;
+        padding: 0.62rem 0.7rem;
+      }
+
+      .main-content {
+        padding: 1.1rem 0.8rem 3.5rem;
+      }
+
+      .section-header-row,
+      .list-detail-header,
+      .admin-panel-header,
+      .admin-metric-header,
+      .admin-storage-total,
+      .explore-section-heading,
+      .audit-context-card,
+      .custom-list-topline {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .section-title {
+        font-size: 1.38rem;
+        line-height: 1.18;
+      }
+
+      .section-desc,
+      .list-detail-description {
+        font-size: 0.78rem;
+      }
+
+      .profile-cards-grid,
+      .catalog-cards-grid,
+      .custom-lists-grid,
+      .custom-list-works-grid,
+      .episodes-grid,
+      .filter-grid-row,
+      .stats-kpi-grid,
+      .nerd-kpi-row,
+      .nerd-dashboard-grid,
+      .nerd-section-grid,
+      .achievements-grid,
+      .cosmetics-grid,
+      .explore-ranked-grid,
+      .explore-recommendations-grid,
+      .explore-search-main,
+      .explore-filter-grid,
+      .professional-profile,
+      .filmography-grid,
+      .community-kpi-grid,
+      .community-grid-2,
+      .community-grid-3,
+      .network-metric-grid,
+      .admin-metrics-grid,
+      .admin-content-grid,
+      .admin-api-summary,
+      .report-grid,
+      .audit-filter-grid,
+      .edit-profile-grid,
+      .settings-form-grid,
+      .signup-grid,
+      .password-checklist {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-sidebar-card,
+      .professional-card {
+        max-width: none;
+      }
+
+      .community-panel-wide,
+      .nerd-panel-wide,
+      .admin-panel-wide,
+      .signup-grid .full,
+      .settings-field.full {
+        grid-column: auto;
+      }
+
+      .catalog-header-actions,
+      .custom-list-header-actions,
+      .auth-flow-actions,
+      .edit-profile-actions,
+      .media-card-actions,
+      .custom-list-actions,
+      .admin-action-row {
+        flex-wrap: wrap;
+      }
+
+      .btn-ir,
+      .btn-create-list,
+      .btn-share-list,
+      .btn-back-lists,
+      .auth-neutral-btn {
+        width: 100%;
+      }
+
+      .custom-list-description {
+        min-height: 0;
+      }
+
+      .explore-result-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .explore-result-action {
+        text-align: center;
+      }
+
+      .data-bar-row {
+        grid-template-columns: 78px minmax(90px, 1fr) 38px;
+        gap: 0.38rem;
+        font-size: 0.67rem;
+      }
+
+      .funnel-row {
+        grid-template-columns: 88px minmax(90px, 1fr) 38px;
+        gap: 0.38rem;
+        font-size: 0.66rem;
+      }
+
+      .nerd-bar-row {
+        grid-template-columns: 76px minmax(90px, 1fr) 34px;
+      }
+
+      .heatmap-wrap,
+      .admin-table-wrap {
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .account-row,
+      .audit-row {
+        padding: 0.85rem;
+      }
+
+      .admin-account-actions,
+      .moderation-actions {
+        justify-content: flex-start;
+      }
+
+      .moderation-top-nav {
+        width: 100%;
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+
+      .moderation-tab-btn {
+        flex: 0 0 auto;
+        min-width: max-content;
+      }
+
+      .admin-action-btn {
+        flex: 1 1 140px;
+      }
+
+      .audit-full-log-body,
+      .admin-panel,
+      .community-panel,
+      .nerd-panel,
+      .edit-profile-panel,
+      .explore-search-panel {
+        padding: 0.9rem;
+      }
+
+      .css-modal {
+        padding: 0.65rem;
+        align-items: flex-start;
+        overflow-y: auto;
+      }
+
+      .modal-box {
+        width: 100%;
+        max-width: none;
+        margin: 0.5rem 0;
+        padding: 1.15rem;
+        border-radius: 1rem;
+        max-height: calc(100dvh - 2.3rem);
+      }
+
+      .modal-title {
+        padding-right: 2.2rem;
+        font-size: 1.18rem;
+      }
+
+      .menu-perfil ul {
+        position: fixed;
+        top: 54px;
+        right: 0.6rem;
+        min-width: 180px;
+      }
+
+      .login-wrapper {
+        padding: 1rem;
+      }
+
+      .login-card {
+        max-width: 100%;
+        padding: 1.4rem 1rem;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .main-content {
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+      }
+
+      .top-header {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+
+      .nav-tab-btn {
+        padding-left: 0.58rem;
+        padding-right: 0.58rem;
+      }
+
+      .media-card-title,
+      .custom-list-title {
+        overflow-wrap: anywhere;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4481,6 +5101,9 @@
         <ul>
           <li><a href="#">Ver perfil</a></li>
           <li><label id="menu-edit-profile">Editar</label></li>
+          <li class="menu-admin-manage">
+            <label for="tab-gerenciar-radio" id="menu-manage" onclick="this.closest('details').removeAttribute('open')">Gerenciar</label>
+          </li>
           <li>
             <label for="auth-state" id="logout-action" onclick="this.closest('details').removeAttribute('open')">Sair</label>
           </li>
@@ -4494,6 +5117,8 @@
         <div class="sidebar-header">
           <div class="sidebar-dot"></div>
           <span class="sidebar-title">Filtros & Navegação</span>
+          <span id="touch-context-title" class="touch-context-title">Opções da seção</span>
+          <button type="button" id="touch-context-close" class="touch-context-close" aria-label="Fechar menu de opções">×</button>
         </div>
 
         <div class="sidebar-nav-container">
@@ -7747,6 +8372,115 @@
         profileTab.checked = true;
         loginError.classList.remove('visible');
       });
+
+      /*
+       * Navegação contextual para tablet e celular.
+       *
+       * No desktop, a sidebar continua funcionando normalmente.
+       * Em telas de até 1024px, a mesma estrutura vira um menu suspenso
+       * que é aberto ao tocar em uma das abas do menu horizontal.
+       */
+      const appView = document.getElementById('app-view');
+      const topHeader = document.querySelector('.top-header');
+      const topNav = document.querySelector('.top-nav');
+      const sidebarDrawer = document.querySelector('.sidebar-drawer');
+      const touchContextTitle = document.getElementById('touch-context-title');
+      const touchContextClose = document.getElementById('touch-context-close');
+      const topNavButtons = document.querySelectorAll('.top-nav .nav-tab-btn');
+      const contextualMenuItems = document.querySelectorAll('.sidebar-drawer .sidebar-item');
+
+      function isContextNavigationMode() {
+        return window.innerWidth <= 1200 ||
+               window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+      }
+
+      function updateTouchMenuOffset() {
+        if (!topHeader || !appView) return;
+        const headerHeight = topHeader.getBoundingClientRect().height;
+        appView.style.setProperty('--touch-header-height', headerHeight + 'px');
+      }
+
+      function updateTouchMenuAria() {
+        if (!appView) return;
+        const isOpen = appView.classList.contains('touch-context-open');
+        topNavButtons.forEach(function (button) {
+          const controlId = button.getAttribute('for');
+          const control = document.getElementById(controlId);
+          const expanded = Boolean(isOpen && control && control.checked);
+          button.setAttribute('aria-haspopup', 'true');
+          button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        });
+      }
+
+      function closeTouchContextMenu() {
+        if (!appView) return;
+        appView.classList.remove('touch-context-open');
+        updateTouchMenuAria();
+      }
+
+      function openTouchContextMenu(button) {
+        if (!appView) return;
+        updateTouchMenuOffset();
+        if (touchContextTitle) {
+          touchContextTitle.textContent = 'Opções de ' + button.textContent.trim();
+        }
+        appView.classList.add('touch-context-open');
+        updateTouchMenuAria();
+      }
+
+      topNavButtons.forEach(function (button) {
+        button.addEventListener('click', function (event) {
+          if (!isContextNavigationMode()) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          const controlId = button.getAttribute('for');
+          const control = document.getElementById(controlId);
+          if (!control) return;
+
+          const wasAlreadySelected = control.checked;
+          const menuWasOpen = appView.classList.contains('touch-context-open');
+          control.checked = true;
+
+          if (wasAlreadySelected && menuWasOpen) {
+            closeTouchContextMenu();
+            return;
+          }
+
+          openTouchContextMenu(button);
+        });
+      });
+
+      contextualMenuItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+          if (isContextNavigationMode()) closeTouchContextMenu();
+        });
+      });
+
+      if (touchContextClose) {
+        touchContextClose.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeTouchContextMenu();
+        });
+      }
+
+      document.addEventListener('click', function (event) {
+        if (!isContextNavigationMode()) return;
+        if (!appView || !appView.classList.contains('touch-context-open')) return;
+        const clickedInsideTopNav = topNav && topNav.contains(event.target);
+        const clickedInsideContextMenu = sidebarDrawer && sidebarDrawer.contains(event.target);
+        if (!clickedInsideTopNav && !clickedInsideContextMenu) closeTouchContextMenu();
+      });
+
+      window.addEventListener('resize', function () {
+        updateTouchMenuOffset();
+        if (!isContextNavigationMode()) closeTouchContextMenu();
+      });
+
+      updateTouchMenuOffset();
+      updateTouchMenuAria();
     })();
   </script>
 
