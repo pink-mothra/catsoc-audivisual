@@ -1,73 +1,50 @@
-# Gerenciador de Conteúdo Audiovisual com Rede Social e Análise de Dados Integrada
+# PlotTwist — Plataforma de Catálogo Audiovisual e Listas Sociais
 
-> **Nome a definir**
-
-## Sobre o projeto
-
-O projeto é um sistema de **catalogação e organização completa de conteúdo audiovisual**, em qualquer formato ou plataforma.
-
-Além da capacidade de organizar os conteúdos, o sistema também possui **função social** e apresenta **análises de dados relacionadas ao consumo**.
-
-Está sendo desenvolvido como trabalho acadêmico da **FAETERJ**, para atender disciplinas relacionadas a **Web e Engenharia de Software**.
+Aplicação web desenvolvida em PHP e MariaDB/MySQL como continuação do minimundo da AV1, implementando persistência de dados, operações completas de cadastro, consulta, edição e exclusão (CRUD), autenticação de usuários, gerenciamento de catálogo pessoal de filmes e séries, listas compartilháveis e moderação administrativa.
 
 ---
 
-## Objetivo
+## Identificação do Grupo
 
-Desenvolver uma plataforma que permita **catalogar, organizar e acompanhar conteúdos audiovisuais**.
-
-O sistema não se limita a ser um simples catálogo: é também uma **rede social** e possui capacidade de realizar **análises de dados relacionadas ao consumo**.
-
----
-
-##  Equipe
-
-- **Daniele Aguiar de Aquino**
-- **Lorena Chagas de Oliveira Rangel**
-- **Ana Beatriz Vieira Marques Teodoro Costa**
-- **Marcus Vinicius Simões Bordignon**
-- **Tiago Luiz da Silva Perri**
+| Nome Completo | Matrícula |
+| :--- | :--- | :--- |
+| Daniele Aguiar de Aquino | `26104708360040` |
+| `[PREENCHER INTEGRANTE 2]` | `[PREENCHER]` |
+| `[PREENCHER INTEGRANTE 3]` | `[PREENCHER]` |
+| `[PREENCHER INTEGRANTE 4]` | `[PREENCHER]` |
 
 ---
 
-# Fluxo de trabalho
+## Tecnologias Utilizadas
 
-No **Planka**, está organizado o fluxo de tarefas da seguinte forma:
-
-**BACKLOG → A FAZER → FAZENDO → REVISÃO → CONCLUÍDO**
-
-A tarefa começa no **BACKLOG**, passa por **A FAZER**, depois **FAZENDO** e, quando terminada, vai para **REVISÃO**. Após ser analisada e aprovada, pode ir para **CONCLUÍDO**.
-
-### Como funciona
-
-Todas as tarefas devem ser registradas no **Planka**. Assim, nenhuma tarefa é perdida e temos controle sobre o que está sendo feito.
-
-As tarefas entram no **BACKLOG** e, quando alguém estiver disponível para realizá-la, pode pegá-la e movê-la para **A FAZER**.
-
-- Quando iniciar uma tarefa, mova para **FAZENDO**.
-- Quando terminar, mova para **REVISÃO**.
-- Em **REVISÃO**, analisamos e verificamos se está tudo certo.
-- Estando tudo certo, a tarefa é movida para **CONCLUÍDO**.
+* **Servidor e lógica de negócio:** PHP 8+ (com PDO para acesso seguro ao banco de dados)
+* **Interface:** HTML5, CSS3 e JavaScript
+* **Banco de Dados:** MariaDB / MySQL (InnoDB, codificação `utf8mb4`)
+* **Integração externa:** API do TMDB para consulta de metadados de filmes e séries
 
 ---
 
-# 🐙 GitHub
+## Funcionalidades Implementadas (CRUD)
 
-Para alterações no projeto:
+O sistema contempla operações completas de criação, leitura, atualização e remoção em múltiplos módulos:
 
-1. Criar uma **branch** a partir da `main`.
-2. Fazer o que precisa ser feito na branch.
-3. Fazer **commit** das alterações.
-
-   > Atenção: o commit deve ter uma descrição do que foi feito.
-
-4. Abrir um **PR (Pull Request)**.
-5. Após a aprovação de todos, fazer o **merge**.
+* **Contas e Perfis de Usuários:** cadastro com validação de senha forte e CPF, autenticação por sessão, visualização de perfil público, edição de dados pessoais/avatar e exclusão de conta.
+* **Catálogo Pessoal:** inclusão de filmes e séries com situação de visualização (`assistindo`, `assistido`, `pretendo`, `reassistido`, `abandonado`), listagem filtrada, atualização de nota/opinião/aviso de spoiler e remoção de obras.
+* **Controle de Episódios:** marcação e remoção de episódios assistidos por temporada.
+* **Listas Personalizadas:** criação de listas temáticas, visualização, inclusão e remoção de itens, compartilhamento por código único e exclusão de listas.
+* **Recursos Sociais e Moderação:** solicitações de amizade, denúncias de perfis ou avaliações, conquistas desbloqueáveis e painel administrativo com registros de auditoria.
 
 ---
 
-# ⚠️ ATENÇÃO
+## Estrutura de Arquivos
 
-> ## 🚫 NUNCA TRABALHAR DIRETAMENTE NA `MAIN`
-
-Toda alteração deve ser feita em uma **branch própria** e passar pelo processo de **Pull Request** antes de ser incorporada à `main`.
+```text
+plottwist/
+├── api.php              # Controlador principal da API (rotas e regras de negócio)
+├── config.php           # Configurações de conexão com o banco e chaves da aplicação
+├── db.php               # Inicialização da conexão PDO e criação do administrador padrão
+├── helpers.php          # Funções auxiliares (validação de CPF, senha, auditoria e filtros)
+├── tmdb_mirror.php      # Integração e espelhamento de sessão com o TMDB
+├── plottwist.sql        # Script SQL para criação completa do banco e das 11 tabelas
+├── index.html           # Interface principal da aplicação
+└── README.md            # Documentação do projeto
