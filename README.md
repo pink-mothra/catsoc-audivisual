@@ -8,8 +8,11 @@ Aplicação web desenvolvida em PHP e MariaDB/MySQL como continuação do minimu
 
 | Nome Completo | Matrícula |
 | Daniele Aguiar de Aquino | 26104708360040 |
+
 | Ana Beatriz Vieira Marques Teodoro Costa | 26104708360013 |
+
 | Marcus Vinicius Simões Bordignon | 26104708360016 |
+
 | Tiago Luiz da Silva Perri | 26104708360026 |
 
 ---
