@@ -7,11 +7,10 @@ Aplicação web desenvolvida em PHP e MariaDB/MySQL como continuação do minimu
 ## Identificação do Grupo
 
 | Nome Completo | Matrícula |
-| :--- | :--- | :--- |
-| Daniele Aguiar de Aquino | `26104708360040` |
-| `[PREENCHER INTEGRANTE 2]` | `[PREENCHER]` |
-| `[PREENCHER INTEGRANTE 3]` | `[PREENCHER]` |
-| `[PREENCHER INTEGRANTE 4]` | `[PREENCHER]` |
+| Daniele Aguiar de Aquino | 26104708360040 |
+| Ana Beatriz Vieira Marques Teodoro Costa | 26104708360013 |
+| Marcus Vinicius Simões Bordignon | 26104708360016 |
+| Tiago Luiz da Silva Perri | 26104708360026 |
 
 ---
 
